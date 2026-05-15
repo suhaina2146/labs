@@ -1,0 +1,1998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Cyber Buddy Academy | Elite Cybersecurity Training</title>
+<meta name="description" content="Cyber Buddy Academy — Elite hands-on cybersecurity training in ethical hacking, penetration testing, SOC operations, cloud security, and digital forensics. Join 150+ trained professionals."/>
+<meta name="keywords" content="cybersecurity training, ethical hacking, penetration testing, SOC analyst, cloud security, digital forensics, CEH, Cyber Buddy Academy"/>
+<meta name="author" content="Cyber Buddy Academy"/>
+<meta name="robots" content="index, follow"/>
+<link rel="canonical" href="https://mubyyy404.github.io/Cyber-Buddy/"/>
+<meta property="og:type" content="website"/>
+<meta property="og:title" content="Cyber Buddy Academy | Elite Cybersecurity Training"/>
+<meta property="og:description" content="Hands-on cybersecurity training in ethical hacking, SOC, cloud security & real-world labs. 150+ students trained."/>
+<meta property="og:url" content="https://mubyyy404.github.io/Cyber-Buddy/"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<link rel="icon" type="image/png" href="https://raw.githubusercontent.com/Mubyyy404/Cyber-Buddy/refs/heads/main/mylogo.png"/>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.6.0/css/all.min.css"/>
+
+<style>
+:root{
+  --g: #00ff88;
+  --c: #00e5ff;
+  --r: #ff003c;
+  --y: #ffe000;
+  --bg: #020b14;
+  --bg2: #030f1c;
+  --panel: rgba(0,229,255,0.03);
+  --border: rgba(0,229,255,0.15);
+  --border-hot: rgba(0,255,136,0.5);
+  --text: #c8e8f0;
+  --dim: #4a7a8a;
+  --font-mono: 'Share Tech Mono', monospace;
+  --font-ui: 'Rajdhani', sans-serif;
+  --font-display: 'Orbitron', monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font-ui);
+  background:var(--bg);
+  color:var(--text);
+  overflow-x:hidden;
+  min-height:100vh;
+  cursor:crosshair;
+}
+
+/* SCANLINE OVERLAY */
+body::before{
+  content:'';
+  position:fixed;
+  inset:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.08) 2px,rgba(0,0,0,0.08) 4px);
+  pointer-events:none;
+  z-index:9999;
+}
+
+/* NOISE TEXTURE */
+body::after{
+  content:'';
+  position:fixed;
+  inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events:none;
+  z-index:9998;
+  opacity:0.4;
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:#010810}
+::-webkit-scrollbar-thumb{background:var(--c);border-radius:2px}
+
+/* ══════════════ MATRIX CANVAS ══════════════ */
+#matrix-canvas{
+  position:fixed;
+  top:0;left:0;
+  width:100%;height:100%;
+  z-index:0;
+  opacity:0.08;
+  pointer-events:none;
+}
+
+/* ══════════════ THREAT MAP GRID ══════════════ */
+.hex-grid{
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  overflow:hidden;
+}
+.hex-grid svg{opacity:0.04}
+
+/* ══════════════ NAVIGATION ══════════════ */
+#nav{
+  position:fixed;
+  top:0;left:0;right:0;
+  z-index:500;
+  border-bottom:1px solid var(--border);
+  background:rgba(2,11,20,0.92);
+  backdrop-filter:blur(20px);
+  transition:all 0.3s;
+}
+.nav-inner{
+  max-width:1400px;
+  margin:0 auto;
+  padding:0 2rem;
+  height:64px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:1rem;
+}
+.nav-logo{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  text-decoration:none;
+}
+.nav-logo img{
+  width:40px;height:40px;
+  border-radius:4px;
+  border:1px solid var(--border-hot);
+  filter:drop-shadow(0 0 8px var(--g));
+}
+.logo-text{
+  font-family:var(--font-display);
+  font-size:0.85rem;
+  color:var(--g);
+  text-shadow:0 0 12px var(--g);
+  letter-spacing:0.05em;
+  line-height:1.2;
+}
+.logo-text span{
+  display:block;
+  font-size:0.55rem;
+  color:var(--c);
+  letter-spacing:0.15em;
+  text-shadow:0 0 8px var(--c);
+}
+.nav-links{
+  display:flex;
+  align-items:center;
+  gap:0.2rem;
+  list-style:none;
+}
+.nav-links a{
+  font-family:var(--font-mono);
+  font-size:0.72rem;
+  color:var(--dim);
+  text-decoration:none;
+  padding:0.35rem 0.65rem;
+  border:1px solid transparent;
+  border-radius:2px;
+  letter-spacing:0.08em;
+  transition:all 0.2s;
+  position:relative;
+}
+.nav-links a:hover{
+  color:var(--c);
+  border-color:var(--border);
+  background:rgba(0,229,255,0.05);
+  text-shadow:0 0 8px var(--c);
+}
+.nav-cta{
+  font-family:var(--font-mono);
+  font-size:0.72rem;
+  color:var(--bg)!important;
+  background:var(--g)!important;
+  padding:0.45rem 1rem!important;
+  border:none!important;
+  text-shadow:none!important;
+  letter-spacing:0.1em;
+  transition:all 0.2s!important;
+}
+.nav-cta:hover{
+  background:var(--c)!important;
+  box-shadow:0 0 20px var(--g);
+}
+.nav-actions{display:flex;align-items:center;gap:0.75rem}
+#theme-toggle,.menu-btn{
+  background:transparent;
+  border:1px solid var(--border);
+  color:var(--c);
+  width:36px;height:36px;
+  border-radius:2px;
+  cursor:pointer;
+  display:grid;
+  place-items:center;
+  transition:all 0.2s;
+}
+#theme-toggle:hover,.menu-btn:hover{
+  background:rgba(0,229,255,0.1);
+  border-color:var(--c);
+}
+.menu-btn{display:none}
+
+/* STATUS BAR */
+.status-bar{
+  background:rgba(0,255,136,0.05);
+  border-bottom:1px solid rgba(0,255,136,0.1);
+  padding:0.25rem 2rem;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  font-family:var(--font-mono);
+  font-size:0.62rem;
+  color:var(--g);
+  letter-spacing:0.1em;
+  position:fixed;
+  top:64px;left:0;right:0;
+  z-index:499;
+}
+.status-dot{
+  width:6px;height:6px;
+  border-radius:50%;
+  background:var(--g);
+  display:inline-block;
+  margin-right:6px;
+  animation:pulse-dot 1.5s infinite;
+}
+@keyframes pulse-dot{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(0,255,136,0.4)}50%{opacity:0.6;box-shadow:0 0 0 4px rgba(0,255,136,0)}}
+.status-items{display:flex;gap:2rem}
+.status-item{display:flex;align-items:center;gap:0.3rem}
+.status-item .val{color:var(--c)}
+
+/* MOBILE MENU */
+#mobile-menu{
+  display:none;
+  position:fixed;
+  top:64px;left:0;right:0;
+  background:rgba(2,11,20,0.98);
+  border-bottom:1px solid var(--border);
+  z-index:498;
+  padding:1.5rem 2rem;
+  backdrop-filter:blur(20px);
+}
+#mobile-menu.open{display:block}
+#mobile-menu a{
+  display:block;
+  font-family:var(--font-mono);
+  color:var(--dim);
+  text-decoration:none;
+  padding:0.75rem 0;
+  border-bottom:1px solid var(--border);
+  font-size:0.85rem;
+  letter-spacing:0.08em;
+  transition:color 0.2s;
+}
+#mobile-menu a:hover{color:var(--c)}
+#mobile-menu .mob-cta{
+  display:block;
+  margin-top:1rem;
+  background:var(--g);
+  color:var(--bg);
+  text-align:center;
+  padding:0.75rem;
+  font-weight:700;
+  letter-spacing:0.1em;
+  border-bottom:none;
+}
+
+/* PROGRESS BAR */
+#progress{
+  position:fixed;
+  top:64px;left:0;
+  height:2px;
+  background:linear-gradient(90deg,var(--g),var(--c));
+  z-index:600;
+  width:0%;
+  transition:width 0.1s;
+  box-shadow:0 0 8px var(--g);
+}
+
+/* ══════════════ HERO ══════════════ */
+#home{
+  position:relative;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  padding-top:100px;
+  overflow:hidden;
+}
+.hero-inner{
+  max-width:1400px;
+  margin:0 auto;
+  padding:0 2rem;
+  width:100%;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:4rem;
+  align-items:center;
+  position:relative;
+  z-index:10;
+}
+.hero-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:0.5rem;
+  background:rgba(0,255,136,0.08);
+  border:1px solid rgba(0,255,136,0.3);
+  padding:0.3rem 0.8rem;
+  border-radius:2px;
+  font-family:var(--font-mono);
+  font-size:0.68rem;
+  color:var(--g);
+  letter-spacing:0.12em;
+  margin-bottom:1.5rem;
+}
+.hero-badge::before{content:'[ ';color:var(--dim)}.hero-badge::after{content:' ]';color:var(--dim)}
+.hero-title{
+  font-family:var(--font-display);
+  font-size:clamp(1.8rem,3.5vw,3.5rem);
+  font-weight:900;
+  line-height:1.1;
+  letter-spacing:-0.01em;
+  color:#fff;
+}
+.hero-title .line1{display:block;color:var(--g);text-shadow:0 0 30px rgba(0,255,136,0.4)}
+.hero-title .line2{display:block;color:var(--c);text-shadow:0 0 30px rgba(0,229,255,0.4)}
+.hero-title .line3{display:block;font-size:0.5em;color:var(--dim);letter-spacing:0.2em;font-weight:400;margin-top:0.5rem}
+.glitch{
+  position:relative;
+  display:inline-block;
+}
+.glitch::before,.glitch::after{
+  content:attr(data-text);
+  position:absolute;
+  top:0;left:0;
+  width:100%;
+}
+.glitch::before{
+  animation:glitch1 3s infinite;
+  color:var(--r);
+  clip-path:polygon(0 0,100% 0,100% 33%,0 33%);
+}
+.glitch::after{
+  animation:glitch2 3s infinite;
+  color:var(--c);
+  clip-path:polygon(0 67%,100% 67%,100% 100%,0 100%);
+}
+@keyframes glitch1{
+  0%,90%,100%{transform:translate(0);opacity:0}
+  92%{transform:translate(-3px,1px);opacity:0.7}
+  94%{transform:translate(3px,-1px);opacity:0.7}
+  96%{transform:translate(0);opacity:0}
+}
+@keyframes glitch2{
+  0%,88%,100%{transform:translate(0);opacity:0}
+  90%{transform:translate(3px,2px);opacity:0.7}
+  92%{transform:translate(-3px,-2px);opacity:0.7}
+  94%{transform:translate(0);opacity:0}
+}
+.hero-sub{
+  margin-top:1.5rem;
+  font-size:1rem;
+  color:var(--dim);
+  font-family:var(--font-mono);
+  line-height:1.8;
+  max-width:520px;
+}
+.hero-sub .typed-cursor{
+  display:inline-block;
+  width:2px;height:1em;
+  background:var(--c);
+  margin-left:2px;
+  vertical-align:middle;
+  animation:blink 1s infinite;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.hero-actions{
+  display:flex;
+  gap:1rem;
+  margin-top:2.5rem;
+  flex-wrap:wrap;
+}
+.btn-primary{
+  font-family:var(--font-mono);
+  font-size:0.8rem;
+  background:var(--g);
+  color:var(--bg);
+  border:none;
+  padding:0.9rem 2rem;
+  cursor:pointer;
+  letter-spacing:0.12em;
+  font-weight:700;
+  text-decoration:none;
+  display:inline-block;
+  position:relative;
+  overflow:hidden;
+  clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);
+  transition:all 0.2s;
+}
+.btn-primary:hover{
+  background:var(--c);
+  box-shadow:0 0 30px rgba(0,255,136,0.5);
+}
+.btn-outline{
+  font-family:var(--font-mono);
+  font-size:0.8rem;
+  background:transparent;
+  color:var(--c);
+  border:1px solid var(--c);
+  padding:0.9rem 2rem;
+  cursor:pointer;
+  letter-spacing:0.12em;
+  text-decoration:none;
+  display:inline-block;
+  transition:all 0.2s;
+  clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));
+}
+.btn-outline:hover{
+  background:rgba(0,229,255,0.1);
+  box-shadow:0 0 20px rgba(0,229,255,0.3);
+}
+.hero-stats{
+  display:flex;
+  gap:2rem;
+  margin-top:2.5rem;
+  flex-wrap:wrap;
+}
+.hstat{
+  display:flex;
+  flex-direction:column;
+  gap:0.2rem;
+}
+.hstat-num{
+  font-family:var(--font-display);
+  font-size:1.8rem;
+  color:var(--g);
+  font-weight:900;
+  text-shadow:0 0 15px rgba(0,255,136,0.4);
+}
+.hstat-label{
+  font-family:var(--font-mono);
+  font-size:0.62rem;
+  color:var(--dim);
+  letter-spacing:0.1em;
+}
+
+/* HERO VISUAL */
+.hero-visual{
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.terminal-window{
+  width:100%;
+  max-width:520px;
+  background:#010d18;
+  border:1px solid var(--border);
+  border-radius:4px;
+  overflow:hidden;
+  box-shadow:0 0 60px rgba(0,229,255,0.1), 0 0 120px rgba(0,255,136,0.05), inset 0 0 40px rgba(0,0,0,0.5);
+  position:relative;
+}
+.terminal-window::before{
+  content:'';
+  position:absolute;
+  top:-1px;left:10%;right:10%;
+  height:1px;
+  background:linear-gradient(90deg,transparent,var(--g),transparent);
+}
+.term-header{
+  background:#010a14;
+  padding:0.75rem 1rem;
+  display:flex;
+  align-items:center;
+  gap:0.5rem;
+  border-bottom:1px solid var(--border);
+}
+.term-dots{display:flex;gap:0.4rem}
+.term-dot{width:10px;height:10px;border-radius:50%}
+.term-dot:nth-child(1){background:#ff5f57}
+.term-dot:nth-child(2){background:#ffbd2e}
+.term-dot:nth-child(3){background:#28ca41}
+.term-title{
+  margin-left:auto;
+  font-family:var(--font-mono);
+  font-size:0.65rem;
+  color:var(--dim);
+  letter-spacing:0.1em;
+}
+.term-body{
+  padding:1.5rem;
+  font-family:var(--font-mono);
+  font-size:0.75rem;
+  line-height:1.9;
+  min-height:320px;
+}
+.term-line{display:block;animation:fadeInLine 0.3s ease forwards;opacity:0}
+.term-line.delay-1{animation-delay:0.3s}
+.term-line.delay-2{animation-delay:0.9s}
+.term-line.delay-3{animation-delay:1.5s}
+.term-line.delay-4{animation-delay:2.1s}
+.term-line.delay-5{animation-delay:2.7s}
+.term-line.delay-6{animation-delay:3.3s}
+.term-line.delay-7{animation-delay:3.9s}
+.term-line.delay-8{animation-delay:4.5s}
+@keyframes fadeInLine{to{opacity:1}}
+.t-prompt{color:var(--g)}
+.t-cmd{color:#fff}
+.t-out{color:var(--dim)}
+.t-success{color:var(--g)}
+.t-warn{color:var(--y)}
+.t-err{color:var(--r)}
+.t-info{color:var(--c)}
+.t-cursor{
+  display:inline-block;
+  width:8px;height:0.9em;
+  background:var(--g);
+  vertical-align:middle;
+  animation:blink 1s infinite;
+  margin-left:2px;
+}
+
+/* RADAR */
+.radar-wrap{
+  position:absolute;
+  right:-80px;
+  top:50%;
+  transform:translateY(-50%);
+  opacity:0.12;
+  pointer-events:none;
+}
+.radar-svg{animation:spin-slow 8s linear infinite}
+@keyframes spin-slow{to{transform:rotate(360deg)}}
+
+/* ══════════════ SECTION COMMON ══════════════ */
+section{
+  position:relative;
+  z-index:10;
+  padding:6rem 0;
+}
+.container{
+  max-width:1400px;
+  margin:0 auto;
+  padding:0 2rem;
+}
+.section-header{
+  margin-bottom:4rem;
+  position:relative;
+}
+.section-label{
+  font-family:var(--font-mono);
+  font-size:0.68rem;
+  color:var(--g);
+  letter-spacing:0.2em;
+  margin-bottom:0.75rem;
+  display:flex;
+  align-items:center;
+  gap:0.75rem;
+}
+.section-label::before{
+  content:'';
+  display:inline-block;
+  width:24px;height:1px;
+  background:var(--g);
+}
+.section-title{
+  font-family:var(--font-display);
+  font-size:clamp(1.8rem,3vw,2.8rem);
+  font-weight:700;
+  color:#fff;
+  letter-spacing:0.02em;
+  line-height:1.1;
+}
+.section-title .accent{color:var(--c);text-shadow:0 0 20px rgba(0,229,255,0.3)}
+.section-desc{
+  margin-top:1rem;
+  color:var(--dim);
+  font-family:var(--font-mono);
+  font-size:0.85rem;
+  max-width:580px;
+  line-height:1.8;
+}
+.divider{
+  height:1px;
+  background:linear-gradient(90deg,transparent,var(--c),transparent);
+  opacity:0.2;
+  margin:0;
+}
+
+/* ══════════════ COURSES ══════════════ */
+#courses{background:var(--bg2)}
+.courses-controls{
+  display:flex;
+  gap:1rem;
+  align-items:center;
+  flex-wrap:wrap;
+  margin-bottom:2.5rem;
+}
+.search-wrap{
+  position:relative;
+  flex:1;
+  min-width:220px;
+  max-width:320px;
+}
+.search-wrap input{
+  width:100%;
+  background:var(--panel);
+  border:1px solid var(--border);
+  padding:0.6rem 2.5rem 0.6rem 0.9rem;
+  color:var(--text);
+  font-family:var(--font-mono);
+  font-size:0.75rem;
+  outline:none;
+  letter-spacing:0.05em;
+  transition:all 0.2s;
+}
+.search-wrap input:focus{
+  border-color:var(--c);
+  background:rgba(0,229,255,0.03);
+  box-shadow:0 0 12px rgba(0,229,255,0.15);
+}
+.search-wrap input::placeholder{color:var(--dim)}
+.search-icon{
+  position:absolute;
+  right:0.75rem;
+  top:50%;
+  transform:translateY(-50%);
+  color:var(--c);
+  font-size:0.75rem;
+}
+.filter-tags{
+  display:flex;
+  gap:0.5rem;
+  flex-wrap:wrap;
+}
+.ftag{
+  font-family:var(--font-mono);
+  font-size:0.65rem;
+  color:var(--dim);
+  border:1px solid var(--border);
+  padding:0.35rem 0.75rem;
+  cursor:pointer;
+  letter-spacing:0.08em;
+  background:transparent;
+  transition:all 0.2s;
+  clip-path:polygon(0 0,calc(100% - 4px) 0,100% 4px,100% 100%,4px 100%,0 calc(100% - 4px));
+}
+.ftag:hover,.ftag.active{
+  color:var(--g);
+  border-color:var(--g);
+  background:rgba(0,255,136,0.05);
+}
+.courses-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(340px,1fr));
+  gap:1.5px;
+  background:var(--border);
+  border:1px solid var(--border);
+}
+.course-card{
+  background:var(--bg2);
+  position:relative;
+  overflow:hidden;
+  transition:all 0.3s;
+  cursor:pointer;
+}
+.course-card:hover{
+  background:#041522;
+  z-index:2;
+}
+.course-card::before{
+  content:'';
+  position:absolute;
+  top:0;left:0;right:0;
+  height:2px;
+  background:linear-gradient(90deg,var(--g),var(--c));
+  transform:scaleX(0);
+  transform-origin:left;
+  transition:transform 0.3s;
+}
+.course-card:hover::before{transform:scaleX(1)}
+.course-img-wrap{
+  position:relative;
+  height:180px;
+  overflow:hidden;
+}
+.course-img-wrap img{
+  width:100%;height:100%;
+  object-fit:cover;
+  transition:transform 0.4s;
+  filter:saturate(0.6) brightness(0.7);
+}
+.course-card:hover .course-img-wrap img{
+  transform:scale(1.05);
+  filter:saturate(0.8) brightness(0.8);
+}
+.course-cat{
+  position:absolute;
+  top:0.75rem;left:0.75rem;
+  font-family:var(--font-mono);
+  font-size:0.6rem;
+  color:var(--g);
+  background:rgba(0,0,0,0.8);
+  border:1px solid rgba(0,255,136,0.3);
+  padding:0.2rem 0.5rem;
+  letter-spacing:0.1em;
+}
+.course-duration{
+  position:absolute;
+  bottom:0.75rem;right:0.75rem;
+  font-family:var(--font-mono);
+  font-size:0.65rem;
+  color:var(--c);
+  background:rgba(0,0,0,0.8);
+  padding:0.2rem 0.5rem;
+  border-left:2px solid var(--c);
+}
+.course-body{padding:1.5rem}
+.course-title{
+  font-family:var(--font-display);
+  font-size:0.9rem;
+  color:#fff;
+  letter-spacing:0.02em;
+  margin-bottom:0.6rem;
+  line-height:1.3;
+}
+.course-desc{
+  font-family:var(--font-mono);
+  font-size:0.72rem;
+  color:var(--dim);
+  line-height:1.7;
+  margin-bottom:1rem;
+}
+.course-footer{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-top:1px solid var(--border);
+  padding-top:1rem;
+}
+.course-price{
+  font-family:var(--font-display);
+  font-size:1.1rem;
+  color:var(--g);
+  text-shadow:0 0 10px rgba(0,255,136,0.3);
+}
+.course-enroll{
+  font-family:var(--font-mono);
+  font-size:0.68rem;
+  color:var(--bg);
+  background:var(--c);
+  border:none;
+  padding:0.45rem 1rem;
+  cursor:pointer;
+  letter-spacing:0.08em;
+  text-decoration:none;
+  display:inline-block;
+  transition:all 0.2s;
+  clip-path:polygon(0 0,calc(100% - 5px) 0,100% 5px,100% 100%,5px 100%,0 calc(100% - 5px));
+}
+.course-enroll:hover{
+  background:var(--g);
+  box-shadow:0 0 15px rgba(0,255,136,0.4);
+}
+.no-results{
+  grid-column:1/-1;
+  text-align:center;
+  padding:4rem;
+  font-family:var(--font-mono);
+  color:var(--dim);
+  font-size:0.85rem;
+  letter-spacing:0.1em;
+}
+
+/* ══════════════ LABS ══════════════ */
+#labs{background:var(--bg)}
+.labs-slider-wrap{
+  position:relative;
+  border:1px solid var(--border);
+  overflow:hidden;
+  background:#010a14;
+}
+.labs-slider-wrap::before{
+  content:'';
+  position:absolute;
+  top:0;left:0;right:0;
+  height:2px;
+  background:linear-gradient(90deg,var(--g),var(--c),var(--r));
+  z-index:5;
+}
+#lab-slider{
+  display:flex;
+  transition:transform 0.5s cubic-bezier(0.25,0.46,0.45,0.94);
+}
+.lab-slide{
+  min-width:100%;
+  position:relative;
+  height:400px;
+}
+.lab-slide img{
+  width:100%;height:100%;
+  object-fit:cover;
+  filter:saturate(0.5) brightness(0.6);
+}
+.lab-caption{
+  position:absolute;
+  bottom:0;left:0;right:0;
+  padding:2rem;
+  background:linear-gradient(to top,rgba(2,11,20,0.95),transparent);
+  font-family:var(--font-display);
+  font-size:1.1rem;
+  color:#fff;
+  letter-spacing:0.1em;
+}
+.lab-caption::before{
+  content:'> ';
+  color:var(--g);
+}
+.slider-btn{
+  position:absolute;
+  top:50%;
+  transform:translateY(-50%);
+  background:rgba(0,229,255,0.1);
+  border:1px solid var(--border);
+  color:var(--c);
+  width:44px;height:44px;
+  display:grid;
+  place-items:center;
+  cursor:pointer;
+  z-index:10;
+  transition:all 0.2s;
+  font-size:1rem;
+}
+.slider-btn:hover{
+  background:rgba(0,229,255,0.2);
+  border-color:var(--c);
+}
+.slider-btn.prev{left:1rem}
+.slider-btn.next{right:1rem}
+.lab-dots{
+  display:flex;
+  justify-content:center;
+  gap:0.5rem;
+  margin-top:1rem;
+}
+.ldot{
+  width:24px;height:3px;
+  background:var(--border);
+  cursor:pointer;
+  transition:all 0.2s;
+}
+.ldot.active{
+  background:var(--c);
+  box-shadow:0 0 6px var(--c);
+  width:40px;
+}
+
+/* ══════════════ ABOUT ══════════════ */
+#about{background:var(--bg2)}
+.about-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:4rem;
+  align-items:start;
+}
+.about-features{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:1px;
+  background:var(--border);
+  border:1px solid var(--border);
+  margin-top:2rem;
+}
+.about-feat{
+  background:var(--bg2);
+  padding:1.5rem;
+  transition:background 0.2s;
+}
+.about-feat:hover{background:#041522}
+.feat-icon{
+  width:40px;height:40px;
+  border:1px solid var(--border);
+  display:grid;
+  place-items:center;
+  color:var(--g);
+  font-size:1rem;
+  margin-bottom:0.75rem;
+  transition:all 0.2s;
+}
+.about-feat:hover .feat-icon{
+  border-color:var(--g);
+  box-shadow:0 0 10px rgba(0,255,136,0.2);
+}
+.feat-title{
+  font-family:var(--font-display);
+  font-size:0.8rem;
+  color:#fff;
+  letter-spacing:0.05em;
+  margin-bottom:0.35rem;
+}
+.feat-desc{
+  font-family:var(--font-mono);
+  font-size:0.68rem;
+  color:var(--dim);
+  line-height:1.7;
+}
+.about-visual-stack{
+  display:flex;
+  flex-direction:column;
+  gap:1.5rem;
+}
+.about-img-wrap{
+  position:relative;
+  height:300px;
+  border:1px solid var(--border);
+  overflow:hidden;
+}
+.about-img-wrap img{
+  width:100%;height:100%;
+  object-fit:cover;
+  filter:saturate(0.5) brightness(0.7);
+  transition:filter 0.3s;
+}
+.about-img-wrap:hover img{filter:saturate(0.7) brightness(0.8)}
+.about-img-wrap::after{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:linear-gradient(135deg,rgba(0,255,136,0.05),transparent);
+  pointer-events:none;
+}
+.video-wrap{
+  border:1px solid var(--border);
+  overflow:hidden;
+  position:relative;
+  padding-bottom:56.25%;
+  height:0;
+}
+.video-wrap iframe{
+  position:absolute;
+  inset:0;
+  width:100%;height:100%;
+}
+
+/* ══════════════ STATS ══════════════ */
+#stats{background:var(--bg)}
+.stats-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:1px;
+  background:var(--border);
+  border:1px solid var(--border);
+}
+.stat-cell{
+  background:var(--bg);
+  padding:3rem 2rem;
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+  transition:background 0.3s;
+}
+.stat-cell:hover{background:#041522}
+.stat-cell::before{
+  content:'';
+  position:absolute;
+  bottom:0;left:0;right:0;
+  height:2px;
+  background:linear-gradient(90deg,var(--g),var(--c));
+  transform:scaleX(0);
+  transition:transform 0.4s;
+}
+.stat-cell:hover::before{transform:scaleX(1)}
+.stat-num{
+  font-family:var(--font-display);
+  font-size:3.5rem;
+  font-weight:900;
+  color:var(--g);
+  text-shadow:0 0 30px rgba(0,255,136,0.3);
+  display:block;
+  line-height:1;
+  margin-bottom:0.5rem;
+}
+.stat-label{
+  font-family:var(--font-mono);
+  font-size:0.72rem;
+  color:var(--dim);
+  letter-spacing:0.15em;
+  text-transform:uppercase;
+}
+.stat-icon{
+  font-size:0.9rem;
+  color:var(--c);
+  margin-bottom:1rem;
+  opacity:0.5;
+}
+
+/* ══════════════ FAQ ══════════════ */
+#faq{background:var(--bg2)}
+.faq-list{
+  display:flex;
+  flex-direction:column;
+  gap:1px;
+  background:var(--border);
+  border:1px solid var(--border);
+}
+.faq-item{
+  background:var(--bg2);
+  transition:background 0.2s;
+}
+.faq-item.open{background:#041522}
+.faq-q{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:1.25rem 1.5rem;
+  cursor:pointer;
+  gap:1rem;
+}
+.faq-num{
+  font-family:var(--font-mono);
+  font-size:0.65rem;
+  color:var(--g);
+  letter-spacing:0.1em;
+  flex-shrink:0;
+  opacity:0.5;
+}
+.faq-text{
+  font-family:var(--font-ui);
+  font-size:0.95rem;
+  color:var(--text);
+  font-weight:600;
+  flex:1;
+  letter-spacing:0.02em;
+}
+.faq-ico{
+  color:var(--c);
+  font-size:0.75rem;
+  flex-shrink:0;
+  transition:transform 0.3s;
+}
+.faq-item.open .faq-ico{transform:rotate(45deg)}
+.faq-a{
+  max-height:0;
+  overflow:hidden;
+  transition:max-height 0.4s ease, padding 0.3s;
+  padding:0 1.5rem;
+  font-family:var(--font-mono);
+  font-size:0.78rem;
+  color:var(--dim);
+  line-height:1.9;
+}
+.faq-a.open{
+  max-height:300px;
+  padding:0 1.5rem 1.25rem;
+}
+
+/* ══════════════ TESTIMONIALS ══════════════ */
+#testimonials{background:var(--bg)}
+.testimonials-wrap{
+  position:relative;
+  border:1px solid var(--border);
+  overflow:hidden;
+  background:#010a14;
+}
+.testimonials-wrap::before{
+  content:'';
+  position:absolute;
+  top:0;left:0;right:0;
+  height:2px;
+  background:linear-gradient(90deg,var(--c),var(--g));
+  z-index:5;
+}
+#testimonials-slider{
+  display:flex;
+  transition:transform 0.5s cubic-bezier(0.25,0.46,0.45,0.94);
+}
+.testimonial-slide{
+  min-width:100%;
+  padding:3rem 4rem;
+  text-align:center;
+}
+.testimonial-avatar{
+  width:72px;height:72px;
+  border-radius:50%;
+  border:2px solid var(--c);
+  margin:0 auto 1.5rem;
+  object-fit:cover;
+  box-shadow:0 0 20px rgba(0,229,255,0.2);
+}
+.testimonial-quote{
+  font-family:var(--font-ui);
+  font-size:1.05rem;
+  color:var(--text);
+  line-height:1.7;
+  font-style:italic;
+  max-width:640px;
+  margin:0 auto;
+}
+.testimonial-quote::before{content:'" ';color:var(--g);font-size:2rem;vertical-align:-0.5rem}
+.testimonial-quote::after{content:' "';color:var(--g);font-size:2rem;vertical-align:-0.5rem}
+.testimonial-author{
+  margin-top:1.5rem;
+  font-family:var(--font-mono);
+  font-size:0.72rem;
+  color:var(--c);
+  letter-spacing:0.15em;
+  text-transform:uppercase;
+}
+.testi-dots{
+  display:flex;
+  justify-content:center;
+  gap:0.5rem;
+  margin-top:1rem;
+}
+.tdot{
+  width:20px;height:2px;
+  background:var(--border);
+  cursor:pointer;
+  transition:all 0.2s;
+}
+.tdot.active{
+  background:var(--c);
+  width:36px;
+  box-shadow:0 0 6px var(--c);
+}
+
+/* ══════════════ CONTACT ══════════════ */
+#contact{background:var(--bg2)}
+.contact-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:3rem;
+  align-items:start;
+}
+.contact-form-wrap{
+  background:#010a14;
+  border:1px solid var(--border);
+  padding:2.5rem;
+  position:relative;
+}
+.contact-form-wrap::before{
+  content:'';
+  position:absolute;
+  top:0;left:0;right:0;
+  height:2px;
+  background:linear-gradient(90deg,var(--g),var(--c));
+}
+.form-row{margin-bottom:1.25rem}
+.form-label{
+  display:block;
+  font-family:var(--font-mono);
+  font-size:0.65rem;
+  color:var(--g);
+  letter-spacing:0.12em;
+  margin-bottom:0.4rem;
+}
+.form-label::before{content:'// ';color:var(--dim)}
+.form-input, .form-textarea{
+  width:100%;
+  background:rgba(0,229,255,0.03);
+  border:1px solid var(--border);
+  color:var(--text);
+  font-family:var(--font-mono);
+  font-size:0.8rem;
+  padding:0.75rem 1rem;
+  outline:none;
+  transition:all 0.2s;
+  letter-spacing:0.05em;
+}
+.form-input:focus, .form-textarea:focus{
+  border-color:var(--c);
+  background:rgba(0,229,255,0.05);
+  box-shadow:0 0 12px rgba(0,229,255,0.1);
+}
+.form-input::placeholder, .form-textarea::placeholder{color:var(--dim)}
+.form-textarea{resize:vertical;min-height:120px}
+.contact-info{
+  display:flex;
+  flex-direction:column;
+  gap:1.5rem;
+}
+.info-card{
+  background:#010a14;
+  border:1px solid var(--border);
+  padding:1.5rem;
+  transition:border-color 0.2s;
+}
+.info-card:hover{border-color:var(--border-hot)}
+.info-card-title{
+  font-family:var(--font-mono);
+  font-size:0.65rem;
+  color:var(--g);
+  letter-spacing:0.12em;
+  margin-bottom:0.75rem;
+}
+.info-card-title::before{content:'> ';color:var(--dim)}
+.info-line{
+  font-family:var(--font-mono);
+  font-size:0.78rem;
+  color:var(--dim);
+  margin-bottom:0.35rem;
+  display:flex;
+  align-items:center;
+  gap:0.5rem;
+}
+.info-line i{color:var(--c);font-size:0.7rem;width:16px}
+.map-frame{
+  border:1px solid var(--border);
+  height:220px;
+  overflow:hidden;
+  filter:saturate(0) brightness(0.6);
+  transition:filter 0.3s;
+}
+.map-frame:hover{filter:saturate(0.3) brightness(0.7)}
+.map-frame iframe{width:100%;height:100%;border:none}
+.social-links{
+  display:flex;
+  gap:0.75rem;
+  flex-wrap:wrap;
+}
+.slink{
+  width:44px;height:44px;
+  border:1px solid var(--border);
+  display:grid;
+  place-items:center;
+  color:var(--dim);
+  text-decoration:none;
+  font-size:0.9rem;
+  transition:all 0.2s;
+  clip-path:polygon(0 0,calc(100% - 4px) 0,100% 4px,100% 100%,4px 100%,0 calc(100% - 4px));
+}
+.slink:hover{
+  color:var(--g);
+  border-color:var(--g);
+  background:rgba(0,255,136,0.08);
+  box-shadow:0 0 12px rgba(0,255,136,0.2);
+}
+#form-status{
+  font-family:var(--font-mono);
+  font-size:0.75rem;
+  padding:0.5rem 0;
+  letter-spacing:0.08em;
+}
+
+/* ══════════════ FOOTER ══════════════ */
+footer{
+  background:#010810;
+  border-top:1px solid var(--border);
+  padding:3rem 0 2rem;
+  position:relative;
+  z-index:10;
+}
+.footer-inner{
+  max-width:1400px;
+  margin:0 auto;
+  padding:0 2rem;
+  display:grid;
+  grid-template-columns:2fr 1fr 1fr 1fr;
+  gap:3rem;
+  margin-bottom:3rem;
+}
+.footer-brand .logo-text{font-size:0.9rem}
+.footer-about{
+  margin-top:1rem;
+  font-family:var(--font-mono);
+  font-size:0.72rem;
+  color:var(--dim);
+  line-height:1.8;
+}
+.footer-col-title{
+  font-family:var(--font-display);
+  font-size:0.75rem;
+  color:#fff;
+  letter-spacing:0.1em;
+  margin-bottom:1rem;
+  padding-bottom:0.5rem;
+  border-bottom:1px solid var(--border);
+}
+.footer-links{list-style:none;display:flex;flex-direction:column;gap:0.5rem}
+.footer-links a{
+  font-family:var(--font-mono);
+  font-size:0.72rem;
+  color:var(--dim);
+  text-decoration:none;
+  letter-spacing:0.06em;
+  transition:color 0.2s;
+  display:flex;
+  align-items:center;
+  gap:0.4rem;
+}
+.footer-links a::before{content:'→';color:var(--g);font-size:0.6rem}
+.footer-links a:hover{color:var(--c)}
+.footer-bottom{
+  max-width:1400px;
+  margin:0 auto;
+  padding:1.5rem 2rem 0;
+  border-top:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  font-family:var(--font-mono);
+  font-size:0.65rem;
+  color:var(--dim);
+  letter-spacing:0.1em;
+}
+.footer-bottom .copy-accent{color:var(--g)}
+
+/* ══════════════ FLOATING BUTTONS ══════════════ */
+#scroll-top{
+  position:fixed;
+  bottom:2rem;
+  right:2rem;
+  width:44px;height:44px;
+  background:rgba(0,229,255,0.1);
+  border:1px solid var(--c);
+  color:var(--c);
+  display:grid;
+  place-items:center;
+  cursor:pointer;
+  z-index:200;
+  clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));
+  opacity:0;
+  pointer-events:none;
+  transition:all 0.3s;
+}
+#scroll-top.show{
+  opacity:1;
+  pointer-events:all;
+}
+#scroll-top:hover{
+  background:rgba(0,229,255,0.2);
+  box-shadow:0 0 15px rgba(0,229,255,0.3);
+}
+
+/* ══════════════ ANIMATIONS ══════════════ */
+.fade-up{
+  opacity:0;
+  transform:translateY(24px);
+  transition:opacity 0.6s ease, transform 0.6s ease;
+}
+.fade-up.visible{opacity:1;transform:translateY(0)}
+.fade-up.delay-1{transition-delay:0.1s}
+.fade-up.delay-2{transition-delay:0.2s}
+.fade-up.delay-3{transition-delay:0.3s}
+
+/* ══════════════ LIGHT MODE ══════════════ */
+body.light{
+  --bg:#f0f4f8;
+  --bg2:#e4ecf2;
+  --panel:rgba(0,100,120,0.04);
+  --border:rgba(0,100,120,0.15);
+  --border-hot:rgba(0,180,80,0.5);
+  --text:#1a2a35;
+  --dim:#5a7a8a;
+}
+body.light #matrix-canvas{opacity:0.03;filter:hue-rotate(180deg)}
+body.light .terminal-window{background:#e8f0f4;border-color:rgba(0,100,120,0.2)}
+body.light .term-body{background:#e8f0f4}
+
+/* ══════════════ RESPONSIVE ══════════════ */
+@media(max-width:1024px){
+  .hero-inner{grid-template-columns:1fr;gap:3rem}
+  .hero-visual{display:none}
+  .about-grid{grid-template-columns:1fr}
+  .contact-grid{grid-template-columns:1fr}
+  .footer-inner{grid-template-columns:1fr 1fr}
+}
+@media(max-width:768px){
+  .nav-links{display:none}
+  .menu-btn{display:grid}
+  .stats-grid{grid-template-columns:1fr}
+  .about-features{grid-template-columns:1fr}
+  .footer-inner{grid-template-columns:1fr}
+  section{padding:4rem 0}
+  .testimonial-slide{padding:2rem 1.5rem}
+  .status-bar .status-items{display:none}
+}
+@media(max-width:480px){
+  .hero-stats{gap:1.5rem}
+  .courses-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<canvas id="matrix-canvas"></canvas>
+
+<div id="progress"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-inner">
+    <a href="#home" class="nav-logo">
+      <img src="https://raw.githubusercontent.com/Mubyyy404/Cyber-Buddy/refs/heads/main/mylogo.png" alt="Cyber Buddy Academy" loading="lazy"/>
+      <div class="logo-text">CYBER BUDDY ACADEMY<span>ELITE CYBERSECURITY TRAINING</span></div>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#home">HOME</a></li>
+      <li><a href="#courses">COURSES</a></li>
+      <li><a href="https://mubyyy404.github.io/Cyber-Buddy/ctf/login.html">LABS</a></li>
+      <li><a href="#about">ABOUT</a></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li><a href="get-certificate.html">CERT</a></li>
+      <li><a href="#contact">CONTACT</a></li>
+      <li><a href="https://mubyyy404.github.io/Cyber-Buddy/academy/login.html" class="nav-cta">LOGIN / REGISTER</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button id="theme-toggle" aria-label="Toggle theme">
+        <i class="fas fa-circle-half-stroke" id="theme-icon"></i>
+      </button>
+      <button class="menu-btn" id="mobile-menu-btn" aria-label="Menu">
+        <i class="fas fa-bars"></i>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- STATUS BAR -->
+<div class="status-bar">
+  <div><span class="status-dot"></span>SYSTEM ONLINE — CYBER BUDDY ACADEMY v2.0</div>
+  <div class="status-items">
+    <div class="status-item"><i class="fas fa-users"></i><span>ENROLLED:</span><span class="val" id="live-count">150+</span></div>
+    <div class="status-item"><i class="fas fa-flask"></i><span>LABS:</span><span class="val">32 ACTIVE</span></div>
+    <div class="status-item"><i class="fas fa-shield-halved"></i><span>STATUS:</span><span class="val">SECURE</span></div>
+  </div>
+</div>
+
+<!-- MOBILE MENU -->
+<div id="mobile-menu">
+  <a href="#home">// HOME</a>
+  <a href="#courses">// COURSES</a>
+  <a href="https://mubyyy404.github.io/Cyber-Buddy/ctf/login.html">// LABS</a>
+  <a href="#about">// ABOUT</a>
+  <a href="#faq">// FAQ</a>
+  <a href="get-certificate.html">// CERTIFICATE</a>
+  <a href="#contact">// CONTACT</a>
+  <a href="https://mubyyy404.github.io/Cyber-Buddy/academy/login.html" class="mob-cta">[ LOGIN / REGISTER ]</a>
+</div>
+
+<!-- HERO -->
+<section id="home">
+  <div class="hero-inner">
+    <div class="hero-content">
+      <div class="hero-badge fade-up">OPERATIONAL SINCE 2024</div>
+      <h1 class="hero-title fade-up delay-1">
+        <span class="line1 glitch" data-text="EMPOWERING">EMPOWERING</span>
+        <span class="line2">CYBER DEFENDERS</span>
+        <span class="line3">ETHICAL HACKING &nbsp;|&nbsp; PENETRATION TESTING &nbsp;|&nbsp; SOC OPERATIONS</span>
+      </h1>
+      <p class="hero-sub fade-up delay-2"><span id="typed-text"></span><span class="typed-cursor"></span></p>
+      <div class="hero-actions fade-up delay-3">
+        <a href="#courses" class="btn-primary">EXPLORE COURSES</a>
+        <a href="#contact" class="btn-outline">JOIN ACADEMY</a>
+      </div>
+      <div class="hero-stats fade-up delay-3">
+        <div class="hstat">
+          <span class="hstat-num" data-target="150">0</span>
+          <span class="hstat-label">STUDENTS TRAINED</span>
+        </div>
+        <div class="hstat">
+          <span class="hstat-num" data-target="32">0</span>
+          <span class="hstat-label">ACTIVE LABS</span>
+        </div>
+        <div class="hstat">
+          <span class="hstat-num" data-target="4">0</span>
+          <span class="hstat-label">EXPERT TRAINERS</span>
+        </div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="terminal-window">
+        <div class="term-header">
+          <div class="term-dots"><div class="term-dot"></div><div class="term-dot"></div><div class="term-dot"></div></div>
+          <div class="term-title">root@cba:~$ — bash</div>
+        </div>
+        <div class="term-body">
+          <span class="term-line delay-1"><span class="t-prompt">root@cba:~$ </span><span class="t-cmd">nmap -sV --script vuln 192.168.1.0/24</span></span>
+          <span class="term-line delay-2"><span class="t-out">Starting Nmap 7.94 — https://nmap.org</span></span>
+          <span class="term-line delay-3"><span class="t-info">Scanning 256 hosts [4 ports each]...</span></span>
+          <span class="term-line delay-4"><span class="t-warn">PORT     STATE  SERVICE     VERSION</span></span>
+          <span class="term-line delay-5"><span class="t-out">22/tcp   open   ssh         OpenSSH 8.4</span></span>
+          <span class="term-line delay-6"><span class="t-out">80/tcp   open   http        Apache 2.4.51</span></span>
+          <span class="term-line delay-6"><span class="t-err">443/tcp  open   ssl/https   VULNERABLE CVE-2021-41773</span></span>
+          <span class="term-line delay-7"><span class="t-out">3306/tcp open   mysql       MySQL 8.0.28</span></span>
+          <span class="term-line delay-8"><span class="t-success">✔ Scan complete — 3 vulnerabilities detected</span></span>
+          <span class="term-line delay-8"><span class="t-prompt">root@cba:~$ </span><span class="t-cursor"></span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- COURSES -->
+<section id="courses">
+  <div class="container">
+    <div class="section-header fade-up">
+      <div class="section-label">MODULE INDEX</div>
+      <h2 class="section-title">TRAINING <span class="accent">PROGRAMS</span></h2>
+      <p class="section-desc">Mission-critical courses designed by practitioners. Master offensive and defensive security through real-world simulations.</p>
+    </div>
+    <div class="courses-controls fade-up">
+      <div class="search-wrap">
+        <input type="text" id="course-search" placeholder="Search modules..."/>
+        <i class="fas fa-search search-icon"></i>
+      </div>
+      <div class="filter-tags">
+        <button class="ftag active" data-filter="all">ALL</button>
+        <button class="ftag" data-filter="ethical-hacking">ETHICAL HACKING</button>
+        <button class="ftag" data-filter="network-security">NETWORK / SOC</button>
+        <button class="ftag" data-filter="cloud-security">CLOUD SECURITY</button>
+      </div>
+    </div>
+    <div class="courses-grid fade-up" id="courses-grid"></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- LABS -->
+<section id="labs">
+  <div class="container">
+    <div class="section-header fade-up">
+      <div class="section-label">SIMULATION ENVIRONMENTS</div>
+      <h2 class="section-title">OUR <span class="accent">LAB FACILITIES</span></h2>
+      <p class="section-desc">Cloud-based, always-on labs. Realistic attack ranges for penetration testing, SOC operations, cloud security, and digital forensics.</p>
+    </div>
+    <div class="labs-slider-wrap fade-up">
+      <div id="lab-slider"></div>
+      <button class="slider-btn prev" id="lab-prev" aria-label="Previous"><i class="fas fa-chevron-left"></i></button>
+      <button class="slider-btn next" id="lab-next" aria-label="Next"><i class="fas fa-chevron-right"></i></button>
+    </div>
+    <div class="lab-dots" id="lab-dots"></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="container">
+    <div class="about-grid">
+      <div>
+        <div class="section-header fade-up">
+          <div class="section-label">ABOUT THE ACADEMY</div>
+          <h2 class="section-title">FORGING <span class="accent">DEFENDERS</span></h2>
+          <p class="section-desc">Cyber Buddy Academy delivers world-class cybersecurity education through real-world simulations, live projects, and globally recognized certifications. We build the cyber operators of tomorrow.</p>
+        </div>
+        <div class="about-features">
+          <div class="about-feat fade-up">
+            <div class="feat-icon"><i class="fas fa-user-secret"></i></div>
+            <div class="feat-title">EXPERT INSTRUCTORS</div>
+            <div class="feat-desc">Trained by certified practitioners with real-world red team and blue team experience.</div>
+          </div>
+          <div class="about-feat fade-up delay-1">
+            <div class="feat-icon"><i class="fas fa-flask"></i></div>
+            <div class="feat-title">IMMERSIVE LABS</div>
+            <div class="feat-desc">32 cloud-based attack ranges accessible from anywhere, 24/7.</div>
+          </div>
+          <div class="about-feat fade-up delay-2">
+            <div class="feat-icon"><i class="fas fa-certificate"></i></div>
+            <div class="feat-title">CERTIFICATIONS</div>
+            <div class="feat-desc">Industry-recognized certs including CEH and CompTIA Security+ preparation.</div>
+          </div>
+          <div class="about-feat fade-up delay-3">
+            <div class="feat-icon"><i class="fas fa-briefcase"></i></div>
+            <div class="feat-title">CAREER SUPPORT</div>
+            <div class="feat-desc">Resume review, mock interviews, and job placement guidance included.</div>
+          </div>
+        </div>
+      </div>
+      <div class="about-visual-stack fade-up">
+        <div class="about-img-wrap">
+          <img src="https://images.unsplash.com/photo-1549692520-acc6669e2f0c?auto=format&fit=crop&w=800&q=80" alt="Cybersecurity Training Lab" loading="lazy"/>
+        </div>
+        <div class="video-wrap">
+          <iframe loading="lazy" src="https://www.youtube.com/embed/VEQd-jmVs44" title="Cyber Buddy Academy Overview" frameborder="0" allowfullscreen></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- STATS -->
+<section id="stats">
+  <div class="container">
+    <div class="section-header fade-up" style="text-align:center">
+      <div class="section-label" style="justify-content:center">OPERATIONAL METRICS</div>
+      <h2 class="section-title">BY THE <span class="accent">NUMBERS</span></h2>
+    </div>
+    <div class="stats-grid fade-up">
+      <div class="stat-cell">
+        <div class="stat-icon"><i class="fas fa-users"></i></div>
+        <span class="stat-num counter" data-target="150">0</span>
+        <span class="stat-label">STUDENTS TRAINED</span>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-icon"><i class="fas fa-flask"></i></div>
+        <span class="stat-num counter" data-target="32">0</span>
+        <span class="stat-label">ETHICAL HACKING LABS</span>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-icon"><i class="fas fa-id-badge"></i></div>
+        <span class="stat-num counter" data-target="4">0</span>
+        <span class="stat-label">CERTIFIED TRAINERS</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="container">
+    <div class="section-header fade-up">
+      <div class="section-label">INTELLIGENCE BRIEF</div>
+      <h2 class="section-title">FREQUENTLY <span class="accent">ASKED</span></h2>
+    </div>
+    <div class="faq-list fade-up" id="faq-list"></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="container">
+    <div class="section-header fade-up" style="text-align:center">
+      <div class="section-label" style="justify-content:center">FIELD REPORTS</div>
+      <h2 class="section-title">OPERATOR <span class="accent">TESTIMONIALS</span></h2>
+    </div>
+    <div class="testimonials-wrap fade-up">
+      <div id="testimonials-slider"></div>
+      <button class="slider-btn prev" id="testi-prev" style="top:50%" aria-label="Previous"><i class="fas fa-chevron-left"></i></button>
+      <button class="slider-btn next" id="testi-next" style="top:50%" aria-label="Next"><i class="fas fa-chevron-right"></i></button>
+    </div>
+    <div class="testi-dots" id="testi-dots"></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="container">
+    <div class="section-header fade-up">
+      <div class="section-label">ESTABLISH COMMS</div>
+      <h2 class="section-title">GET IN <span class="accent">TOUCH</span></h2>
+    </div>
+    <div class="contact-grid">
+      <div class="contact-form-wrap fade-up">
+        <form id="contact-form" action="https://formspree.io/f/xgvnzzob" method="POST">
+          <div class="form-row">
+            <label class="form-label" for="c-name">NAME</label>
+            <input id="c-name" name="name" class="form-input" placeholder="Your full name" required/>
+          </div>
+          <div class="form-row">
+            <label class="form-label" for="c-email">EMAIL</label>
+            <input id="c-email" name="email" type="email" class="form-input" placeholder="your@email.com" required/>
+          </div>
+          <div class="form-row">
+            <label class="form-label" for="c-msg">MESSAGE</label>
+            <textarea id="c-msg" name="message" class="form-textarea" placeholder="Describe your goals..." required></textarea>
+          </div>
+          <input type="text" name="_gotcha" style="display:none"/>
+          <button type="submit" class="btn-primary" id="submit-btn" style="width:100%;justify-content:center">TRANSMIT MESSAGE</button>
+          <div id="form-status" style="margin-top:0.75rem"></div>
+        </form>
+      </div>
+      <div class="contact-info fade-up delay-1">
+        <div class="info-card">
+          <div class="info-card-title">COMMAND CENTER</div>
+          <div class="info-line"><i class="fas fa-map-pin"></i>355, North Street, Pudukkottai District, Tamil Nadu</div>
+          <div class="info-line"><i class="fas fa-envelope"></i>cyberbudyyy@gmail.com</div>
+          <div class="info-line"><i class="fas fa-phone"></i>+91 9345805940</div>
+          <div class="info-line" style="margin-top:0.5rem"><i class="fas fa-clock"></i>Available: English & Tamil</div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-title">FOLLOW OPS</div>
+          <div class="social-links">
+            <a class="slink" href="https://www.facebook.com" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+            <a class="slink" href="https://youtube.com/@cyberbuddy-x7d1o" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+            <a class="slink" href="https://www.instagram.com/cyber__buddy" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+            <a class="slink" href="https://www.linkedin.com/in/cyber-buddy-92191a380/" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+          </div>
+        </div>
+        <div class="map-frame">
+          <iframe loading="lazy" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d62648.3!2d78.7833!3d10.3833!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3b00c5e6c3fe23b5%3A0xe3e6e9ab6b3c4b75!2sPudukkottai%2C%20Tamil%20Nadu%20622001!5e0!3m2!1sen!2sin!4v1706912345678" allowfullscreen="" title="Location" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <a href="#home" class="nav-logo" style="text-decoration:none">
+        <img src="https://raw.githubusercontent.com/Mubyyy404/Cyber-Buddy/refs/heads/main/mylogo.png" alt="CBA" loading="lazy" style="width:36px;height:36px"/>
+        <div class="logo-text">CYBER BUDDY ACADEMY<span>ELITE CYBERSECURITY TRAINING</span></div>
+      </a>
+      <p class="footer-about">Forging the next generation of cyber defenders through hands-on, mission-critical training programs. Real skills. Real labs. Real results.</p>
+    </div>
+    <div>
+      <div class="footer-col-title">NAVIGATION</div>
+      <ul class="footer-links">
+        <li><a href="#home">Home</a></li>
+        <li><a href="#courses">Courses</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">PROGRAMS</div>
+      <ul class="footer-links">
+        <li><a href="#courses">Ethical Hacking</a></li>
+        <li><a href="#courses">Penetration Testing</a></li>
+        <li><a href="#courses">SOC Analyst</a></li>
+        <li><a href="#courses">Cloud Security</a></li>
+        <li><a href="#courses">Malware Analysis</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">LEGAL</div>
+      <ul class="footer-links">
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Terms of Service</a></li>
+        <li><a href="get-certificate.html">Verify Certificate</a></li>
+        <li><a href="https://mubyyy404.github.io/Cyber-Buddy/academy/login.html">Student Portal</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© <span id="year"></span> <span class="copy-accent">CYBER BUDDY ACADEMY</span> — ALL SYSTEMS OPERATIONAL</span>
+    <span>FOUNDED IN PUDUKKOTTAI, TAMIL NADU, INDIA</span>
+  </div>
+</footer>
+
+<!-- SCROLL TOP -->
+<button id="scroll-top" aria-label="Scroll to top"><i class="fas fa-chevron-up"></i></button>
+
+<script>
+// ── DATA ──────────────────────────────────────────────
+const courses = [
+  { title:'Certified Ethical Hacker',    dur:'01:00 HRS', desc:'Master penetration testing & exploit development with real-world attack simulations.',   img:'https://raw.githubusercontent.com/Mubyyy404/photo-2/refs/heads/main/Certified%20Ethical%20Hacker.png',        price:'₹999',  category:'ethical-hacking' },
+  { title:'Course & Internship Program', dur:'20:00 HRS', desc:'Full-spectrum training — learn to hack and secure the digital world. Internship included.', img:'https://raw.githubusercontent.com/Mubyyy404/photo-2/refs/heads/main/Gemini_Generated_Image_i2qur1i2qur1i2qu.png', price:'₹2000', category:'network-security' },
+  { title:'Penetration Testing Pro',     dur:'01:30 HRS', desc:'Complete advanced pentesting workflow from reconnaissance to post-exploitation.',          img:'https://raw.githubusercontent.com/Mubyyy404/photo-2/refs/heads/main/Penetration%20Testing%20Pro.png',        price:'₹999',  category:'ethical-hacking' },
+  { title:'Malware Analysis Fundamentals',dur:'02:30 HRS',desc:'Static & dynamic techniques for malware reverse engineering and threat analysis.',         img:'https://raw.githubusercontent.com/Mubyyy404/photo-2/refs/heads/main/Malware%20Analysis.png',                price:'₹2599', category:'ethical-hacking' },
+  { title:'Cloud Security Expert',       dur:'01:00 HRS', desc:'Secure cloud architectures, infrastructure and identity in AWS, Azure & GCP.',             img:'https://raw.githubusercontent.com/Mubyyy404/photo-2/refs/heads/main/Cloud%20Security.png',                  price:'₹4499', category:'cloud-security' },
+  { title:'SOC Analyst Program',         dur:'08:00 HRS', desc:'Threat detection, alert triage, threat hunting and incident response operations.',          img:'https://raw.githubusercontent.com/Mubyyy404/photo-2/refs/heads/main/SOC%20Analyst.png',                      price:'₹1499', category:'network-security' },
+];
+
+const labs = [
+  { img:'https://raw.githubusercontent.com/Mubyyy404/photo-2/refs/heads/main/Certified%20Ethical%20Hacker%20(4)%20(1).png', caption:'PENETRATION TESTING RANGE' },
+  { img:'https://raw.githubusercontent.com/Mubyyy404/photo-2/refs/heads/main/slide%20-%20002.png', caption:'NETWORK DEFENSE OPERATIONS' },
+  { img:'https://raw.githubusercontent.com/Mubyyy404/photo-2/refs/heads/main/slide%20-%20001.png', caption:'IoT & CLOUD SECURITY LAB' },
+];
+
+const faqs = [
+  { q:'What prerequisites are needed?', a:'Our courses cater to all levels. Beginners need basic computer skills, while advanced courses may require networking or programming knowledge. Each course page lists its specific requirements.' },
+  { q:'Are certifications included with courses?', a:'Yes, most courses include preparation for industry-recognized certifications such as CEH or CompTIA Security+. A Cyber Buddy Academy completion certificate is provided for every course.' },
+  { q:'Can I access labs remotely?', a:'Absolutely. Our labs are fully cloud-based, allowing secure remote access from anywhere with an internet connection — available 24 hours a day, 7 days a week.' },
+  { q:'What languages are courses taught in?', a:'All courses are delivered in English and Tamil to ensure maximum accessibility for students across Tamil Nadu and beyond.' },
+  { q:'Is there a free trial or demo available?', a:'Yes, we offer free introductory sessions. Contact us through the form below or reach out on WhatsApp to schedule a demo class.' },
+];
+
+const testimonials = [
+  { quote:'The classes and teaching style were outstanding. I went from zero to cracking my first CTF in just weeks.', author:'MOHAMED RAFEEK', img:'https://picsum.photos/seed/t1/100' },
+  { quote:'One of the best startup academies I have encountered. The practical approach to cybersecurity is unmatched.', author:'SUBHA SRI', img:'https://picsum.photos/seed/t2/100' },
+  { quote:'Friendly environment and every topic was explained clearly with real examples. Highly recommend to anyone.', author:'KARTHICK', img:'https://picsum.photos/seed/t3/100' },
+];
+
+// ── MATRIX RAIN ───────────────────────────────────────
+(function(){
+  const c=document.getElementById('matrix-canvas');
+  const ctx=c.getContext('2d');
+  let drops=[];
+  const chars='01ABCDEF0110100CYBERBUDDY';
+  function resize(){c.width=innerWidth;c.height=innerHeight;const cols=Math.floor(innerWidth/14);drops=Array(cols).fill(1)}
+  resize();addEventListener('resize',resize);
+  setInterval(()=>{
+    ctx.fillStyle='rgba(2,11,20,0.1)';
+    ctx.fillRect(0,0,c.width,c.height);
+    ctx.fillStyle='#00ff88';ctx.font='12px Share Tech Mono';
+    drops.forEach((y,i)=>{
+      const t=chars[Math.floor(Math.random()*chars.length)];
+      ctx.fillText(t,i*14,y*14);
+      if(y*14>c.height&&Math.random()>.975)drops[i]=0;
+      drops[i]++;
+    });
+  },60);
+})();
+
+// ── TYPED TEXT ────────────────────────────────────────
+(function(){
+  const lines=['Hands-on training in ethical hacking,\nnetwork defense, and digital forensics.\nReal labs. Real skills. Real careers.'];
+  const el=document.getElementById('typed-text');
+  let i=0,ci=0;
+  function type(){
+    if(ci<lines[0].length){el.innerHTML=lines[0].slice(0,++ci).replace(/\n/g,'<br>');setTimeout(type,28);}
+  }
+  setTimeout(type,800);
+})();
+
+// ── HERO COUNTERS (animated on load) ─────────────────
+document.querySelectorAll('.hstat-num[data-target]').forEach(el=>{
+  const target=+el.dataset.target;
+  let v=0;const step=Math.max(1,Math.ceil(target/60));
+  const iv=setInterval(()=>{v=Math.min(v+step,target);el.textContent=v+(target>9?'+':'');if(v>=target)clearInterval(iv);},30);
+});
+
+// ── COURSES ───────────────────────────────────────────
+const grid=document.getElementById('courses-grid');
+const searchEl=document.getElementById('course-search');
+const ftags=document.querySelectorAll('.ftag');
+let activeFilter='all',searchQ='';
+const catLabel={all:'ALL','ethical-hacking':'ETHICAL HACKING','network-security':'NETWORK / SOC','cloud-security':'CLOUD SECURITY'};
+
+function renderCourses(){
+  grid.innerHTML='';
+  const filtered=courses.filter(c=>{
+    const fm=activeFilter==='all'||c.category===activeFilter;
+    const sm=!searchQ||c.title.toLowerCase().includes(searchQ)||c.desc.toLowerCase().includes(searchQ);
+    return fm&&sm;
+  });
+  if(!filtered.length){grid.innerHTML='<div class="no-results">[ NO MODULES FOUND — ADJUST SEARCH PARAMETERS ]</div>';return;}
+  filtered.forEach(c=>{
+    const el=document.createElement('article');
+    el.className='course-card';
+    const rawPrice=c.price.replace('₹','').replace(',','');
+    el.innerHTML=`
+      <div class="course-img-wrap">
+        <img loading="lazy" src="${c.img}" alt="${c.title}"/>
+        <div class="course-cat">${catLabel[c.category]||c.category}</div>
+        <div class="course-duration"><i class="fas fa-clock" style="margin-right:4px"></i>${c.dur}</div>
+      </div>
+      <div class="course-body">
+        <div class="course-title">${c.title}</div>
+        <div class="course-desc">${c.desc}</div>
+        <div class="course-footer">
+          <span class="course-price">${c.price}</span>
+          <a class="course-enroll" href="pay.html?title=${encodeURIComponent(c.title)}&price=${rawPrice}&upi=mohamedmubeen576-1@okaxis">ENROLL NOW</a>
+        </div>
+      </div>`;
+    grid.appendChild(el);
+  });
+}
+renderCourses();
+ftags.forEach(b=>b.addEventListener('click',()=>{ftags.forEach(x=>x.classList.remove('active'));b.classList.add('active');activeFilter=b.dataset.filter;renderCourses();}));
+searchEl.addEventListener('input',()=>{searchQ=searchEl.value.toLowerCase();renderCourses();});
+
+// ── LABS SLIDER ───────────────────────────────────────
+const labSlider=document.getElementById('lab-slider');
+const labDots=document.getElementById('lab-dots');
+let labIdx=0,labPaused=false;
+labs.forEach((l,i)=>{
+  const d=document.createElement('div');
+  d.className='lab-slide';
+  d.innerHTML=`<img loading="lazy" src="${l.img}" alt="${l.caption}"/><div class="lab-caption">${l.caption}</div>`;
+  labSlider.appendChild(d);
+  const dot=document.createElement('div');dot.className='ldot';
+  dot.addEventListener('click',()=>{labIdx=i;updateLab();});
+  labDots.appendChild(dot);
+});
+function updateLab(){labSlider.style.transform=`translateX(-${labIdx*100}%)`;document.querySelectorAll('.ldot').forEach((d,i)=>d.classList.toggle('active',i===labIdx));}
+updateLab();
+document.getElementById('lab-prev').addEventListener('click',()=>{labIdx=(labIdx-1+labs.length)%labs.length;updateLab();});
+document.getElementById('lab-next').addEventListener('click',()=>{labIdx=(labIdx+1)%labs.length;updateLab();});
+labSlider.parentElement.addEventListener('mouseenter',()=>labPaused=true);
+labSlider.parentElement.addEventListener('mouseleave',()=>labPaused=false);
+setInterval(()=>{if(!labPaused){labIdx=(labIdx+1)%labs.length;updateLab();}},3000);
+
+// ── FAQ ───────────────────────────────────────────────
+const faqList=document.getElementById('faq-list');
+faqs.forEach((f,i)=>{
+  const item=document.createElement('div');item.className='faq-item';
+  item.innerHTML=`
+    <div class="faq-q">
+      <span class="faq-num">${String(i+1).padStart(2,'0')}</span>
+      <span class="faq-text">${f.q}</span>
+      <i class="fas fa-plus faq-ico"></i>
+    </div>
+    <div class="faq-a">${f.a}</div>`;
+  faqList.appendChild(item);
+  item.querySelector('.faq-q').addEventListener('click',()=>{
+    const isOpen=item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(x=>{x.classList.remove('open');x.querySelector('.faq-a').classList.remove('open');});
+    if(!isOpen){item.classList.add('open');item.querySelector('.faq-a').classList.add('open');}
+  });
+});
+
+// ── TESTIMONIALS ──────────────────────────────────────
+const tSlider=document.getElementById('testimonials-slider');
+const tDots=document.getElementById('testi-dots');
+let tIdx=0,tPaused=false;
+testimonials.forEach((t,i)=>{
+  const s=document.createElement('div');s.className='testimonial-slide';
+  s.innerHTML=`<img loading="lazy" src="${t.img}" alt="${t.author}" class="testimonial-avatar"/><div class="testimonial-quote">${t.quote}</div><div class="testimonial-author">— ${t.author}</div>`;
+  tSlider.appendChild(s);
+  const dot=document.createElement('div');dot.className='tdot';
+  dot.addEventListener('click',()=>{tIdx=i;updateT();});
+  tDots.appendChild(dot);
+});
+function updateT(){tSlider.style.transform=`translateX(-${tIdx*100}%)`;document.querySelectorAll('.tdot').forEach((d,i)=>d.classList.toggle('active',i===tIdx));}
+updateT();
+document.getElementById('testi-prev').addEventListener('click',()=>{tIdx=(tIdx-1+testimonials.length)%testimonials.length;updateT();});
+document.getElementById('testi-next').addEventListener('click',()=>{tIdx=(tIdx+1)%testimonials.length;updateT();});
+tSlider.parentElement.addEventListener('mouseenter',()=>tPaused=true);
+tSlider.parentElement.addEventListener('mouseleave',()=>tPaused=false);
+setInterval(()=>{if(!tPaused){tIdx=(tIdx+1)%testimonials.length;updateT();}},4000);
+
+// ── STATS COUNTERS ────────────────────────────────────
+const io=new IntersectionObserver((entries)=>entries.forEach(e=>{
+  if(!e.isIntersecting)return;
+  const el=e.target;const target=+el.dataset.target;let v=0;
+  const step=Math.max(1,Math.ceil(target/80));
+  const iv=setInterval(()=>{v=Math.min(v+step,target);el.textContent=v+(target>9?'+':'');if(v>=target)clearInterval(iv);},20);
+  io.unobserve(el);
+}),{threshold:0.3});
+document.querySelectorAll('.counter[data-target]').forEach(c=>io.observe(c));
+
+// ── CONTACT FORM ──────────────────────────────────────
+document.getElementById('contact-form').addEventListener('submit',async function(e){
+  e.preventDefault();
+  const btn=document.getElementById('submit-btn');
+  const status=document.getElementById('form-status');
+  btn.disabled=true;btn.textContent='TRANSMITTING...';
+  try{
+    const r=await fetch(this.action,{method:'POST',body:new FormData(this),headers:{Accept:'application/json'}});
+    if(r.ok){status.style.color='var(--g)';status.textContent='// MESSAGE SENT SUCCESSFULLY';this.reset();}
+    else throw new Error();
+  }catch{status.style.color='var(--r)';status.textContent='// TRANSMISSION FAILED — RETRY';}
+  finally{btn.disabled=false;btn.textContent='TRANSMIT MESSAGE';setTimeout(()=>status.textContent='',6000);}
+});
+
+// ── SCROLL EFFECTS ────────────────────────────────────
+const progressBar=document.getElementById('progress');
+const scrollTopBtn=document.getElementById('scroll-top');
+window.addEventListener('scroll',()=>{
+  const pct=(scrollY/(document.documentElement.scrollHeight-innerHeight))*100;
+  progressBar.style.width=pct+'%';
+  scrollTopBtn.classList.toggle('show',scrollY>400);
+  document.getElementById('nav').style.background=scrollY>20?'rgba(2,11,20,0.97)':'rgba(2,11,20,0.92)';
+});
+scrollTopBtn.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+
+// ── SCROLL ANIMATIONS ─────────────────────────────────
+const fadeIO=new IntersectionObserver((entries)=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');fadeIO.unobserve(e.target);}}),{threshold:0.1});
+document.querySelectorAll('.fade-up').forEach(el=>fadeIO.observe(el));
+
+// ── MOBILE MENU ───────────────────────────────────────
+document.getElementById('mobile-menu-btn').addEventListener('click',()=>document.getElementById('mobile-menu').classList.toggle('open'));
+document.querySelectorAll('#mobile-menu a').forEach(a=>a.addEventListener('click',()=>document.getElementById('mobile-menu').classList.remove('open')));
+
+// ── SMOOTH SCROLL ─────────────────────────────────────
+document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{
+  const t=document.querySelector(a.getAttribute('href'));
+  if(t){e.preventDefault();window.scrollTo({top:t.offsetTop-100,behavior:'smooth'});}
+}));
+
+// ── THEME TOGGLE ──────────────────────────────────────
+const themeBtn=document.getElementById('theme-toggle');
+const themeIcon=document.getElementById('theme-icon');
+let light=localStorage.getItem('cba-theme')==='light';
+function applyTheme(){
+  document.body.classList.toggle('light',light);
+  themeIcon.className=light?'fas fa-moon':'fas fa-circle-half-stroke';
+}
+applyTheme();
+themeBtn.addEventListener('click',()=>{light=!light;localStorage.setItem('cba-theme',light?'light':'dark');applyTheme();});
+
+// ── FOOTER YEAR ───────────────────────────────────────
+document.getElementById('year').textContent=new Date().getFullYear();
+
+// ── CURSOR TRAIL ──────────────────────────────────────
+(function(){
+  const dots=[];const N=6;
+  for(let i=0;i<N;i++){const d=document.createElement('div');d.style.cssText=`position:fixed;width:${6-i}px;height:${6-i}px;background:rgba(0,229,255,${0.6-i*0.09});border-radius:50%;pointer-events:none;z-index:9997;transition:transform 0.05s;mix-blend-mode:screen;`;document.body.appendChild(d);dots.push({el:d,x:0,y:0});}
+  let mx=0,my=0;
+  addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+  let frame;function anim(){
+    dots.forEach((d,i)=>{
+      const prev=i===0?{x:mx,y:my}:dots[i-1];
+      d.x+=(prev.x-d.x)*0.35;d.y+=(prev.y-d.y)*0.35;
+      d.el.style.left=(d.x-3)+'px';d.el.style.top=(d.y-3)+'px';
+    });
+    frame=requestAnimationFrame(anim);
+  }
+  anim();
+})();
+</script>
+</body>
+</html>
