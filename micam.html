@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>AMINA MILK – Staff Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0e1a;--bg2:#111827;--bg3:#1a2234;--bg4:#1e2a40;
+  --acc:#f59e0b;--acc2:#fbbf24;--grn:#10b981;--red:#ef4444;--blu:#3b82f6;--pur:#8b5cf6;
+  --txt:#f1f5f9;--txt2:#94a3b8;--txt3:#64748b;
+  --bdr:rgba(245,158,11,0.15);--bdr2:rgba(255,255,255,0.07);
+  --sh:0 4px 24px rgba(0,0,0,0.4);--rnd:14px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;overflow-x:hidden}
+h1,h2,h3,.brand{font-family:'Syne',sans-serif}
+
+/* TOPBAR */
+.topbar{background:var(--bg2);border-bottom:1px solid var(--bdr2);padding:0 16px;height:58px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;gap:10px}
+.brand{font-size:1.1rem;color:var(--acc);font-weight:800;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.brand .tag{background:linear-gradient(135deg,var(--acc),#f97316);color:#000;padding:2px 7px;border-radius:5px;font-size:.68rem;font-weight:700}
+.topNav{display:flex;gap:2px;align-items:center;overflow-x:auto;flex:1;margin:0 10px}
+.topNav::-webkit-scrollbar{height:0}
+.navBtn{background:none;border:none;color:var(--txt2);padding:7px 12px;border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:500;white-space:nowrap;transition:.2s;display:flex;align-items:center;gap:5px}
+.navBtn:hover{background:var(--bg3);color:var(--txt)}
+.navBtn.active{background:rgba(245,158,11,.12);color:var(--acc)}
+.topRight{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--pur),var(--blu));display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:.8rem}
+.btn{padding:10px 18px;border-radius:9px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:600;font-size:.88rem;transition:.2s}
+.btnSm{padding:6px 12px;font-size:.78rem;border-radius:7px}
+.btnXs{padding:4px 9px;font-size:.72rem;border-radius:6px}
+.btnPri{background:linear-gradient(135deg,var(--acc),#f97316);color:#000}
+.btnPri:hover{opacity:.9;transform:translateY(-1px)}
+.btnGhost{background:transparent;border:1px solid var(--bdr2);color:var(--txt2)}
+.btnGhost:hover{border-color:var(--acc);color:var(--acc)}
+.btnGrn{background:var(--grn);color:#fff}
+.btnRed{background:var(--red);color:#fff}
+.btnBlu{background:var(--blu);color:#fff}
+.btnAcc{background:var(--acc);color:#000}
+.btnPur{background:var(--pur);color:#fff}
+
+/* PAGES */
+.page{display:none;padding:16px;max-width:900px;margin:0 auto;animation:fadeIn .2s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* CARDS */
+.card{background:var(--bg2);border:1px solid var(--bdr2);border-radius:var(--rnd);padding:18px;box-shadow:var(--sh)}
+.statsGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:20px}
+.statCard{background:var(--bg2);border:1px solid var(--bdr2);border-radius:var(--rnd);padding:16px;position:relative;overflow:hidden}
+.statCard::after{content:'';position:absolute;top:-24px;right:-24px;width:72px;height:72px;border-radius:50%;opacity:.08}
+.statCard.gold::after{background:var(--acc)}
+.statCard.grn::after{background:var(--grn)}
+.statCard.red::after{background:var(--red)}
+.statCard.blu::after{background:var(--blu)}
+.statCard .ico{font-size:1.3rem;margin-bottom:6px}
+.statCard .val{font-family:'Syne',sans-serif;font-size:1.7rem;font-weight:800;line-height:1}
+.statCard .lbl{font-size:.72rem;color:var(--txt2);margin-top:5px;text-transform:uppercase;letter-spacing:.5px}
+
+/* SEARCH */
+.searchWrap{position:relative;margin-bottom:12px}
+.searchWrap .sico{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--txt3);font-size:.95rem;pointer-events:none}
+.searchInp{width:100%;background:var(--bg3);border:1px solid var(--bdr2);border-radius:10px;padding:12px 16px 12px 40px;color:var(--txt);font-size:.95rem;font-family:'DM Sans',sans-serif;outline:none;transition:.2s}
+.searchInp:focus{border-color:var(--acc);background:var(--bg4)}
+.suggestBox{background:var(--bg2);border:1px solid var(--bdr2);border-radius:10px;overflow:hidden;box-shadow:var(--sh);display:none;position:absolute;left:0;right:0;top:100%;z-index:50;margin-top:4px;max-height:280px;overflow-y:auto}
+.suggestBox.open{display:block}
+.suggestItem{padding:11px 14px;cursor:pointer;display:flex;align-items:center;gap:10px;transition:.15s;border-bottom:1px solid var(--bdr2)}
+.suggestItem:last-child{border-bottom:none}
+.suggestItem:hover{background:var(--bg3)}
+.suggestItem .si-ico{font-size:1rem;width:24px;text-align:center;flex-shrink:0}
+.suggestItem .si-nm{font-weight:600;font-size:.88rem}
+.suggestItem .si-meta{font-size:.73rem;color:var(--txt2);margin-top:1px}
+
+/* CUSTOMER RESULT CARD */
+.custResult{background:var(--bg2);border:1px solid var(--bdr2);border-radius:var(--rnd);overflow:hidden;margin-bottom:16px}
+.custResultHd{padding:16px;background:linear-gradient(135deg,rgba(245,158,11,.08),rgba(59,130,246,.05));border-bottom:1px solid var(--bdr2);display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.custResultHd .info .nm{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700}
+.custResultHd .info .meta{font-size:.8rem;color:var(--txt2);margin-top:4px;display:flex;flex-direction:column;gap:2px}
+.custResultHd .info .meta span{display:flex;align-items:center;gap:5px}
+.custResultBody{padding:14px 16px}
+.deliveryControls{background:var(--bg3);border-radius:10px;padding:14px;margin-top:12px}
+.qtyRow{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.qtyRow label{font-size:.8rem;color:var(--txt2);font-weight:500;min-width:80px}
+.qtyCtrl{display:flex;align-items:center;gap:8px;background:var(--bg4);border-radius:8px;padding:6px 10px}
+.qtyCtrl button{background:none;border:none;color:var(--acc);font-size:1.2rem;cursor:pointer;width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:4px;font-weight:700}
+.qtyCtrl button:hover{background:rgba(245,158,11,.15)}
+.qtyCtrl span{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;min-width:40px;text-align:center}
+.modeRow{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.modeBtn{padding:6px 12px;border-radius:7px;border:1px solid var(--bdr2);background:none;color:var(--txt2);font-size:.78rem;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:500;transition:.2s}
+.modeBtn.active{border-color:var(--acc);color:var(--acc);background:rgba(245,158,11,.1)}
+.modeBtn.grn.active{border-color:var(--grn);color:var(--grn);background:rgba(16,185,129,.1)}
+.modeBtn.red.active{border-color:var(--red);color:var(--red);background:rgba(239,68,68,.1)}
+.deliveryActions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.custResultFt{padding:10px 16px;border-top:1px solid var(--bdr2);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+
+/* BADGE */
+.badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:.7rem;font-weight:600}
+.badge.grn{background:rgba(16,185,129,.15);color:#34d399}
+.badge.red{background:rgba(239,68,68,.15);color:#fca5a5}
+.badge.yel{background:rgba(245,158,11,.15);color:var(--acc)}
+.badge.blu{background:rgba(59,130,246,.15);color:#93c5fd}
+.badge.pur{background:rgba(139,92,246,.15);color:#c4b5fd}
+
+/* QR SCANNER */
+.scanWrap{background:var(--bg2);border:1px solid var(--bdr2);border-radius:var(--rnd);padding:16px;text-align:center}
+#scanStatus{margin-top:10px;font-size:.82rem;color:var(--txt2);line-height:1.5}
+@media(max-width:600px){
+  .scanWrap{padding:12px;border-radius:10px}
+  #scanVideo{aspect-ratio:1;max-width:100%}
+  .scanOverlay{max-width:100%}
+}
+#scanVideo{width:100%;max-width:100%;border-radius:10px;aspect-ratio:1;object-fit:cover;background:#000;border:2px solid var(--acc);display:block}
+.scanOverlay{position:relative;display:block;width:100%;max-width:420px;margin:0 auto}
+.scanOverlay .corner{position:absolute;width:24px;height:24px;border-color:var(--acc);border-style:solid;border-width:0}
+.scanOverlay .corner.tl{top:0;left:0;border-top-width:3px;border-left-width:3px;border-radius:4px 0 0 0}
+.scanOverlay .corner.tr{top:0;right:0;border-top-width:3px;border-right-width:3px;border-radius:0 4px 0 0}
+.scanOverlay .corner.bl{bottom:0;left:0;border-bottom-width:3px;border-left-width:3px;border-radius:0 0 0 4px}
+.scanOverlay .corner.br{bottom:0;right:0;border-bottom-width:3px;border-right-width:3px;border-radius:0 0 4px 0}
+.scanLine{position:absolute;left:5%;right:5%;height:2px;background:linear-gradient(90deg,transparent,var(--acc),transparent);animation:scanAnim 2s ease-in-out infinite}
+@keyframes scanAnim{0%,100%{top:10%}50%{top:85%}}
+
+/* MODAL */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;align-items:center;justify-content:center;padding:16px}
+.overlay.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--bdr2);border-radius:18px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;box-shadow:0 24px 80px rgba(0,0,0,.7)}
+.modalHd{padding:18px 22px 14px;border-bottom:1px solid var(--bdr2);display:flex;align-items:center;justify-content:space-between}
+.modalHd h3{font-size:1rem;font-weight:700}
+.modalClose{background:none;border:none;color:var(--txt2);font-size:1.2rem;cursor:pointer;padding:4px 8px;border-radius:6px}
+.modalClose:hover{background:var(--bg3);color:var(--txt)}
+.modalBody{padding:18px 22px}
+.modalFt{padding:14px 22px;border-top:1px solid var(--bdr2);display:flex;gap:8px;justify-content:flex-end}
+
+/* HISTORY */
+.delRow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--bdr2);font-size:.83rem}
+.delRow:last-child{border-bottom:none}
+
+/* QR BOX */
+.qrBox{display:flex;flex-direction:column;align-items:center;gap:12px}
+.qrBox canvas,.qrBox img{border:4px solid var(--bg4);border-radius:10px}
+
+/* TOAST */
+#toast{position:fixed;bottom:20px;right:16px;z-index:500;display:flex;flex-direction:column;gap:6px}
+.toastItem{background:var(--bg2);border:1px solid var(--bdr2);border-radius:9px;padding:11px 16px;font-size:.83rem;box-shadow:var(--sh);animation:slideIn .3s ease;display:flex;align-items:center;gap:8px;max-width:300px}
+.toastItem.ok{border-left:3px solid var(--grn)}
+.toastItem.err{border-left:3px solid var(--red)}
+.toastItem.inf{border-left:3px solid var(--blu)}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* SECTION HEAD */
+.secHd{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px}
+.secHd h2{font-size:1.2rem;font-weight:700}
+
+/* LOADER / EMPTY */
+.spin{width:32px;height:32px;border:3px solid var(--bdr2);border-top-color:var(--acc);border-radius:50%;animation:spin .7s linear infinite;margin:32px auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+.empty{text-align:center;padding:36px 20px;color:var(--txt3)}
+.empty .ico{font-size:2.2rem;margin-bottom:10px}
+
+/* INP */
+.inpG{margin-bottom:14px}
+.inpG label{display:block;font-size:.78rem;color:var(--txt2);margin-bottom:6px;font-weight:500}
+.inp{width:100%;background:var(--bg3);border:1px solid var(--bdr2);border-radius:9px;padding:11px 14px;color:var(--txt);font-size:.92rem;font-family:'DM Sans',sans-serif;outline:none;transition:.2s}
+.inp:focus{border-color:var(--acc)}
+
+/* MOBILE NAV */
+.mobileMenuBtn{display:none;background:none;border:none;color:var(--txt);font-size:1.3rem;cursor:pointer}
+#mobileNav{display:none;position:fixed;inset:0;z-index:150;background:rgba(0,0,0,.6)}
+#mobileNav.open{display:block}
+.mobileNavPanel{position:absolute;right:0;top:0;bottom:0;width:220px;background:var(--bg2);border-left:1px solid var(--bdr2);padding:18px;display:flex;flex-direction:column;gap:3px}
+.mobileNavPanel .navBtn{text-align:left;font-size:.88rem;padding:9px 12px}
+
+/* TODAY STATUS BAR */
+.statusBar{background:linear-gradient(135deg,rgba(245,158,11,.08),rgba(16,185,129,.05));border:1px solid var(--bdr2);border-radius:10px;padding:12px 16px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.statusBar .item{display:flex;flex-direction:column;align-items:center}
+.statusBar .item .val{font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:800}
+.statusBar .item .lbl{font-size:.65rem;color:var(--txt2);text-transform:uppercase;letter-spacing:.4px}
+
+@media(max-width:600px){
+  .topNav{display:none}.mobileMenuBtn{display:flex}
+  .statsGrid{grid-template-columns:repeat(2,1fr)}
+  .modal{max-width:100%;margin:0;border-radius:16px 16px 0 0;position:fixed;bottom:0;left:0;right:0;max-height:88vh}
+  .overlay{align-items:flex-end;padding:0}
+  .page{padding:12px}
+  .deliveryActions .btn{flex:1}
+}
+</style>
+</head>
+<body>
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="brand">🥛 <span class="tag">STAFF</span> AMINA MILK</div>
+  <nav class="topNav" id="topNav">
+    <button class="navBtn active" onclick="showPage('home',this)">🏠 Home</button>
+    <button class="navBtn" onclick="showPage('scan',this)">📷 Scan QR</button>
+    <button class="navBtn" onclick="showPage('search',this)">🔍 Search</button>
+    <button class="navBtn" onclick="showPage('history',this)">📋 History</button>
+    <button class="navBtn" onclick="showPage('stats',this)">📊 Stats</button>
+  </nav>
+  <div class="topRight">
+    <div class="avatar" id="staffAvatar">S</div>
+    <button class="btn btnSm btnGhost" onclick="doLogout()">Out</button>
+    <button class="mobileMenuBtn" onclick="toggleMobileNav()">☰</button>
+  </div>
+</div>
+
+<!-- MOBILE NAV -->
+<div id="mobileNav">
+  <div class="mobileNavPanel">
+    <div style="font-family:'Syne',sans-serif;font-size:.95rem;color:var(--acc);margin-bottom:14px;font-weight:700">🥛 AMINA MILK</div>
+    <button class="navBtn active" onclick="showPage('home',this);closeMobileNav()">🏠 Home</button>
+    <button class="navBtn" onclick="showPage('scan',this);closeMobileNav()">📷 Scan QR</button>
+    <button class="navBtn" onclick="showPage('search',this);closeMobileNav()">🔍 Search</button>
+    <button class="navBtn" onclick="showPage('history',this);closeMobileNav()">📋 History</button>
+    <button class="navBtn" onclick="showPage('stats',this);closeMobileNav()">📊 Stats</button>
+    <button class="btn btnSm btnGhost" style="margin-top:auto" onclick="doLogout()">Logout</button>
+  </div>
+</div>
+
+<!-- HOME PAGE -->
+<div class="page active" id="pgHome">
+  <div class="secHd">
+    <div>
+      <h2 id="homeGreet">Good Morning! 👋</h2>
+      <div style="font-size:.8rem;color:var(--txt2);margin-top:2px" id="homeDate"></div>
+    </div>
+    <button class="btn btnPri btnSm" onclick="showPage('scan',null)">📷 Scan QR</button>
+  </div>
+  <div class="statusBar" id="statusBar">
+    <div class="item"><div class="val" id="sb1">—</div><div class="lbl">Served</div></div>
+    <div class="item"><div class="val" id="sb2">—</div><div class="lbl">Pending</div></div>
+    <div class="item"><div class="val" id="sb3">—L</div><div class="lbl">Milk Out</div></div>
+    <div class="item"><div class="val" id="sb4">—L</div><div class="lbl">Extra</div></div>
+    <div class="item"><div class="val" id="sb5">—</div><div class="lbl">Customers</div></div>
+  </div>
+  <!-- Quick search on home -->
+  <div class="card" style="margin-bottom:14px">
+    <div style="font-size:.85rem;font-weight:600;margin-bottom:10px;color:var(--txt2)">QUICK DELIVERY</div>
+    <div class="searchWrap" style="margin-bottom:0">
+      <span class="sico">🔍</span>
+      <input class="searchInp" id="homeSearch" placeholder="Search customer name, mobile, ID…" oninput="homeSuggest()" onfocus="homeSuggest()" autocomplete="off">
+      <div class="suggestBox" id="homeSuggestBox"></div>
+    </div>
+  </div>
+  <div id="homeCustomerCard"></div>
+  <!-- Recent deliveries -->
+  <div class="secHd" style="margin-top:8px"><h2 style="font-size:1rem">Today's Deliveries</h2></div>
+  <div id="todayList"><div class="spin"></div></div>
+</div>
+
+<!-- SCAN PAGE -->
+<div class="page" id="pgScan">
+  <div class="secHd"><h2>Scan QR Code</h2></div>
+  <div class="scanWrap">
+    <div class="scanOverlay">
+      <video id="scanVideo" playsinline autoplay muted webkit-playsinline x5-playsinline></video>
+      <div class="corner tl"></div><div class="corner tr"></div>
+      <div class="corner bl"></div><div class="corner br"></div>
+      <div class="scanLine" id="scanLine" style="display:none"></div>
+    </div>
+    <div style="margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+      <button class="btn btnPri" id="startScanBtn" onclick="startScan()">▶ Start Scanner</button>
+      <button class="btn btnGhost" id="stopScanBtn" onclick="stopScan()" style="display:none">⏹ Stop</button>
+    </div>
+    <p id="scanStatus" style="margin-top:10px;font-size:.82rem;color:var(--txt2)">Press Start to activate camera</p>
+  </div>
+  <div id="scanResult" style="margin-top:16px"></div>
+</div>
+
+<!-- SEARCH PAGE -->
+<div class="page" id="pgSearch">
+  <div class="secHd"><h2>Customer Search</h2></div>
+  <div class="searchWrap">
+    <span class="sico">🔍</span>
+    <input class="searchInp" id="mainSearch" placeholder="Name, mobile, customer ID, address…" oninput="mainSuggest()" onfocus="mainSuggest()" autocomplete="off">
+    <div class="suggestBox" id="mainSuggestBox"></div>
+  </div>
+  <div id="searchSections">
+    <div id="recentSearchSec" style="margin-bottom:16px"></div>
+    <div id="frequentSearchSec"></div>
+  </div>
+  <div id="searchResult"></div>
+</div>
+
+<!-- HISTORY PAGE -->
+<div class="page" id="pgHistory">
+  <div class="secHd"><h2>Today's History</h2>
+    <input type="date" class="inp" id="histDateFilter" style="width:auto" onchange="loadHistory()">
+  </div>
+  <div id="historyList"><div class="spin"></div></div>
+</div>
+
+<!-- STATS PAGE -->
+<div class="page" id="pgStats">
+  <div class="secHd"><h2>Statistics</h2></div>
+  <div class="statsGrid" id="statsGrid">
+    <div class="statCard gold"><div class="ico">✅</div><div class="val" id="st1">—</div><div class="lbl">Served Today</div></div>
+    <div class="statCard red"><div class="ico">⏳</div><div class="val" id="st2">—</div><div class="lbl">Pending</div></div>
+    <div class="statCard blu"><div class="ico">🥛</div><div class="val" id="st3">—L</div><div class="lbl">Total Milk</div></div>
+    <div class="statCard grn"><div class="ico">➕</div><div class="val" id="st4">—L</div><div class="lbl">Extra Milk</div></div>
+  </div>
+  <div class="card" style="margin-bottom:14px">
+    <div style="font-family:'Syne',sans-serif;font-size:.9rem;font-weight:700;margin-bottom:14px">Weekly Trend</div>
+    <div id="weekChart"></div>
+  </div>
+  <div class="card">
+    <div style="font-family:'Syne',sans-serif;font-size:.9rem;font-weight:700;margin-bottom:14px">This Month</div>
+    <div id="monthStats"></div>
+  </div>
+</div>
+
+<!-- QR MODAL -->
+<div class="overlay" id="qrModal">
+  <div class="modal" style="max-width:340px">
+    <div class="modalHd"><h3 id="qrModalTitle">QR Code</h3><button class="modalClose" onclick="closeModal('qrModal')">✕</button></div>
+    <div class="modalBody">
+      <div class="qrBox" id="qrDisplay"></div>
+      <div id="qrCustInfo" style="text-align:center;margin-top:10px;font-size:.82rem;color:var(--txt2)"></div>
+    </div>
+    <div class="modalFt" id="qrModalFt"></div>
+  </div>
+</div>
+
+<!-- HISTORY MODAL -->
+<div class="overlay" id="histModal">
+  <div class="modal">
+    <div class="modalHd"><h3 id="histModalTitle">Delivery History</h3><button class="modalClose" onclick="closeModal('histModal')">✕</button></div>
+    <div class="modalBody" id="histModalBody"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script src="firebase.js"></script>
+<script>
+let CU = null, CUD = null;
+let scanStream = null, scanInterval = null;
+let allCustomers = [];
+let currentDeliveryCustomer = null;
+let deliveryMode = 'normal'; // normal | extra | less
+let deliveryQty = 1;
+
+// ---- AUTH ----
+auth.onAuthStateChanged(async u => {
+  if (!u) { window.location.href = 'login.html'; return; }
+  const role = await getUserRole(u.uid);
+  if (role === 'admin') { window.location.href = 'admin.html'; return; }
+  if (!role) { await signOut(); window.location.href = 'login.html'; return; }
+  CU = u;
+  CUD = await getUserData(u.uid);
+  document.getElementById('staffAvatar').textContent = (CUD?.name || u.email || 'S')[0].toUpperCase();
+  initHome();
+  loadAllCustomers();
+  setInterval(loadHomeStats, 60000);
+});
+
+async function doLogout() { await signOut(); window.location.href = 'login.html'; }
+
+// ---- NAVIGATION ----
+function showPage(p, btn) {
+  document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
+  const map = { home: 'pgHome', scan: 'pgScan', search: 'pgSearch', history: 'pgHistory', stats: 'pgStats' };
+  const el = document.getElementById(map[p]);
+  if (el) el.classList.add('active');
+  document.querySelectorAll('.navBtn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  else {
+    document.querySelectorAll('.navBtn').forEach(b => { if (b.textContent.toLowerCase().includes(p.slice(0,3))) b.classList.add('active'); });
+  }
+  if (p === 'scan') { /* wait for user click */ }
+  else stopScan();
+  if (p === 'history') { document.getElementById('histDateFilter').value = new Date().toISOString().slice(0, 10); loadHistory(); }
+  if (p === 'stats') loadStats();
+  if (p === 'search') loadSearchSections();
+}
+function toggleMobileNav() { document.getElementById('mobileNav').classList.add('open'); }
+function closeMobileNav() { document.getElementById('mobileNav').classList.remove('open'); }
+document.getElementById('mobileNav').addEventListener('click', e => { if (e.target === document.getElementById('mobileNav')) closeMobileNav(); });
+
+// ---- TOAST ----
+function toast(msg, type = 'ok') {
+  const d = document.createElement('div'); d.className = `toastItem ${type}`;
+  d.innerHTML = (type === 'ok' ? '✅' : type === 'err' ? '❌' : 'ℹ️') + ' ' + msg;
+  document.getElementById('toast').appendChild(d);
+  setTimeout(() => d.remove(), 3500);
+}
+
+// ---- MODALS ----
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// ---- HOME INIT ----
+function initHome() {
+  const now = new Date();
+  const hr = now.getHours();
+  const greet = hr < 12 ? 'Good Morning' : hr < 17 ? 'Good Afternoon' : 'Good Evening';
+  const name = CUD?.name?.split(' ')[0] || 'Staff';
+  document.getElementById('homeGreet').textContent = `${greet}, ${name}! 👋`;
+  document.getElementById('homeDate').textContent = now.toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  loadHomeStats();
+  loadTodayList();
+}
+
+async function loadHomeStats() {
+  try {
+    const st = await getStats();
+    document.getElementById('sb1').textContent = st.todayServed;
+    document.getElementById('sb2').textContent = st.totalPending;
+    document.getElementById('sb3').textContent = st.totalMilk + 'L';
+    document.getElementById('sb4').textContent = st.extraMilk + 'L';
+    document.getElementById('sb5').textContent = st.totalCustomers;
+  } catch { }
+}
+
+async function loadTodayList() {
+  try {
+    const dels = await getTodayDeliveries();
+    const el = document.getElementById('todayList');
+    if (!dels.length) { el.innerHTML = '<div class="empty"><div class="ico">🚚</div><p>No deliveries yet today</p></div>'; return; }
+    el.innerHTML = dels.slice(0, 10).map(d => `
+      <div style="background:var(--bg2);border:1px solid var(--bdr2);border-radius:10px;padding:12px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="font-weight:600;font-size:.88rem">${d.customerName || d.customerId}</div>
+          <div style="font-size:.73rem;color:var(--txt2)">${d.time} • ${d.deliveredQty}L${d.extraQty ? ' (+' + d.extraQty + 'L)' : ''}</div>
+        </div>
+        <span class="badge grn">Done</span>
+      </div>`).join('');
+  } catch { document.getElementById('todayList').innerHTML = '<div class="empty"><div class="ico">⚠️</div><p>Error loading</p></div>'; }
+}
+
+// ---- CUSTOMER SEARCH ----
+async function loadAllCustomers() {
+  try {
+    allCustomers = CACHE.get('customers', 120000) || [];
+    if (!allCustomers.length) {
+      allCustomers = await getCustomers();
+      CACHE.set('customers', allCustomers);
+    }
+  } catch { allCustomers = CACHE.get('customers', 3600000) || []; }
+}
+
+function filterLocal(q) {
+  if (!q) return [];
+  q = q.toLowerCase();
+  return allCustomers.filter(c =>
+    (c.name || '').toLowerCase().includes(q) ||
+    (c.mobile || '').includes(q) ||
+    (c.customerId || '').toLowerCase().includes(q) ||
+    (c.address || '').toLowerCase().includes(q)
+  ).slice(0, 8);
+}
+
+function renderSuggestions(results, boxId, onSelect) {
+  const box = document.getElementById(boxId);
+  if (!results.length) { box.classList.remove('open'); return; }
+  box.innerHTML = results.map(c => `
+    <div class="suggestItem" onclick='${onSelect}("${c.customerId || c.id}")'>
+      <div class="si-ico">👤</div>
+      <div>
+        <div class="si-nm">${c.name} <span class="badge yel" style="font-size:.6rem">${c.customerId}</span></div>
+        <div class="si-meta">📱 ${c.mobile} • 📍 ${(c.address || '').slice(0, 30)}</div>
+      </div>
+    </div>`).join('');
+  box.classList.add('open');
+}
+
+function homeSuggest() {
+  const q = document.getElementById('homeSearch').value;
+  const results = filterLocal(q);
+  renderSuggestions(results, 'homeSuggestBox', 'selectHomeCustomer');
+}
+function mainSuggest() {
+  const q = document.getElementById('mainSearch').value;
+  const results = filterLocal(q);
+  renderSuggestions(results, 'mainSuggestBox', 'selectSearchCustomer');
+  if (!q) loadSearchSections();
+}
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('.searchWrap')) {
+    document.querySelectorAll('.suggestBox').forEach(b => b.classList.remove('open'));
+  }
+});
+
+async function selectHomeCustomer(cid) {
+  document.getElementById('homeSuggestBox').classList.remove('open');
+  document.getElementById('homeSearch').value = '';
+  const c = allCustomers.find(x => x.customerId === cid || x.id === cid);
+  if (c) showCustomerCard(c, 'homeCustomerCard');
+  if (CU) saveSearchHistory(CU.uid, c?.name || cid, cid).catch(() => { });
+}
+
+async function selectSearchCustomer(cid) {
+  document.getElementById('mainSuggestBox').classList.remove('open');
+  document.getElementById('mainSearch').value = '';
+  const c = allCustomers.find(x => x.customerId === cid || x.id === cid);
+  if (c) showCustomerCard(c, 'searchResult');
+  document.getElementById('searchSections').style.display = 'none';
+  if (CU) saveSearchHistory(CU.uid, c?.name || cid, cid).catch(() => { });
+}
+
+async function showCustomerCard(c, containerId) {
+  currentDeliveryCustomer = c;
+  deliveryQty = parseFloat(c.defaultQty || 1);
+  deliveryMode = 'normal';
+  const delivered = await checkTodayDelivery(c.customerId || c.id);
+  const el = document.getElementById(containerId);
+  el.innerHTML = renderCustomerCard(c, delivered);
+}
+
+function renderCustomerCard(c, delivered) {
+  const cid = c.customerId || c.id;
+  const status = delivered
+    ? `<span class="badge grn">✅ Delivered ${delivered.deliveredQty}L at ${delivered.time}</span>`
+    : `<span class="badge yel">⏳ Pending</span>`;
+  return `<div class="custResult">
+    <div class="custResultHd">
+      <div class="info">
+        <div class="nm">${c.name}</div>
+        <div class="meta">
+          <span>🪪 ${cid}</span>
+          <span>📱 ${c.mobile}${c.mobile2 ? ' / ' + c.mobile2 : ''}</span>
+          <span>📍 ${c.address || '—'}</span>
+          <span>🥛 Default: ${c.defaultQty || 1}L ${c.milkType || ''}</span>
+        </div>
+      </div>
+      <div>${status}</div>
+    </div>
+    <div class="custResultBody">
+      ${!delivered ? renderDeliveryControls(c) : `<div style="text-align:center;padding:12px;color:var(--grn);font-weight:600">✅ Already delivered today at ${delivered.time}</div>`}
+    </div>
+    <div class="custResultFt">
+      <button class="btn btnSm btnGhost" onclick='showCustQR("${cid}")'>QR</button>
+      <button class="btn btnSm btnGhost" onclick='showCustHistory("${cid}","${c.name}")'>History</button>
+      ${delivered ? `<button class="btn btnSm btnRed" onclick='undoDelivery("${delivered.id}")'>Undo</button>` : ''}
+    </div>
+  </div>`;
+}
+
+function renderDeliveryControls(c) {
+  const qty = parseFloat(c.defaultQty || 1);
+  return `<div class="deliveryControls">
+    <div style="font-size:.78rem;font-weight:600;color:var(--txt2);margin-bottom:10px">DELIVERY MODE</div>
+    <div class="modeRow">
+      <button class="modeBtn grn active" id="modeNormal" onclick='setMode("normal","${c.customerId || c.id}")'>🥛 Normal</button>
+      <button class="modeBtn" id="modeExtra" onclick='setMode("extra","${c.customerId || c.id}")'>➕ Extra</button>
+      <button class="modeBtn red" id="modeLess" onclick='setMode("less","${c.customerId || c.id}")'>➖ Less</button>
+    </div>
+    <div class="qtyRow">
+      <label>Quantity</label>
+      <div class="qtyCtrl">
+        <button onclick="adjustQty(-0.5,'${c.customerId || c.id}')">−</button>
+        <span id="deliveryQtyDisplay">${qty}L</span>
+        <button onclick="adjustQty(0.5,'${c.customerId || c.id}')">+</button>
+      </div>
+      <span style="font-size:.75rem;color:var(--txt3)">Default: ${qty}L</span>
+    </div>
+    <div id="deliveryNote_${c.customerId || c.id}" style="font-size:.75rem;color:var(--txt2);margin-bottom:10px"></div>
+    <div class="deliveryActions">
+      <button class="btn btnGrn" onclick='submitDel("${c.customerId || c.id}")' style="flex:1">✅ Submit Delivery</button>
+    </div>
+  </div>`;
+}
+
+function setMode(mode, cid) {
+  deliveryMode = mode;
+  const c = allCustomers.find(x => x.customerId === cid || x.id === cid);
+  const def = parseFloat(c?.defaultQty || 1);
+  ['modeNormal', 'modeExtra', 'modeLess'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.classList.remove('active', 'grn', 'red'); }
+  });
+  if (mode === 'normal') {
+    deliveryQty = def;
+    document.getElementById('modeNormal')?.classList.add('active', 'grn');
+    const note = document.getElementById('deliveryNote_' + cid);
+    if (note) note.textContent = '';
+  } else if (mode === 'extra') {
+    deliveryQty = def + 0.5;
+    document.getElementById('modeExtra')?.classList.add('active');
+    const note = document.getElementById('deliveryNote_' + cid);
+    if (note) note.textContent = `Extra mode: +${(deliveryQty - def).toFixed(1)}L above default`;
+  } else {
+    deliveryQty = Math.max(0.5, def - 0.5);
+    document.getElementById('modeLess')?.classList.add('active', 'red');
+    const note = document.getElementById('deliveryNote_' + cid);
+    if (note) note.textContent = `Less mode: −${(def - deliveryQty).toFixed(1)}L below default`;
+  }
+  const qd = document.getElementById('deliveryQtyDisplay');
+  if (qd) qd.textContent = deliveryQty + 'L';
+}
+
+function adjustQty(delta, cid) {
+  const c = allCustomers.find(x => x.customerId === cid || x.id === cid);
+  const def = parseFloat(c?.defaultQty || 1);
+  deliveryQty = Math.max(0.5, Math.round((deliveryQty + delta) * 2) / 2);
+  const qd = document.getElementById('deliveryQtyDisplay');
+  if (qd) qd.textContent = deliveryQty + 'L';
+  const diff = deliveryQty - def;
+  const note = document.getElementById('deliveryNote_' + cid);
+  if (note) {
+    if (diff > 0) { note.textContent = `+${diff.toFixed(1)}L extra`; note.style.color = 'var(--acc)'; }
+    else if (diff < 0) { note.textContent = `${diff.toFixed(1)}L less`; note.style.color = 'var(--red)'; }
+    else { note.textContent = ''; }
+  }
+}
+
+async function submitDel(cid) {
+  const c = allCustomers.find(x => x.customerId === cid || x.id === cid);
+  if (!c || !CU || !CUD) { toast('Session error', 'err'); return; }
+  const def = parseFloat(c.defaultQty || 1);
+  const extra = Math.max(0, deliveryQty - def);
+  const delivery = {
+    customerId: cid,
+    customerName: c.name,
+    customerAddress: c.address,
+    staffId: CU.uid,
+    staffName: CUD.name || CU.email,
+    normalQty: def,
+    deliveredQty: deliveryQty,
+    extraQty: extra > 0 ? extra : 0,
+    lessQty: deliveryQty < def ? def - deliveryQty : 0,
+    mode: deliveryMode,
+    status: 'delivered'
+  };
+  try {
+    await submitDelivery(delivery);
+    toast(`Delivered ${deliveryQty}L to ${c.name} ✓`);
+    // refresh card
+    const containers = ['homeCustomerCard', 'searchResult', 'scanResult'];
+    for (const ct of containers) {
+      const el = document.getElementById(ct);
+      if (el && el.innerHTML.includes(cid)) {
+        showCustomerCard(c, ct);
+      }
+    }
+    loadTodayList();
+    loadHomeStats();
+  } catch (e) {
+    if (e.message === 'DUPLICATE') toast('Already delivered today!', 'err');
+    else toast('Error: ' + e.message, 'err');
+  }
+}
+
+async function undoDelivery(delId) {
+  try {
+    await db.collection('deliveries').doc(delId).delete();
+    toast('Delivery undone', 'inf');
+    loadTodayList(); loadHomeStats();
+    document.getElementById('homeCustomerCard').innerHTML = '';
+    document.getElementById('scanResult').innerHTML = '';
+    document.getElementById('searchResult').innerHTML = '';
+  } catch (e) { toast('Error: ' + e.message, 'err'); }
+}
+
+// ---- QR SCANNER ----
+async function startScan() {
+  const statusEl = document.getElementById('scanStatus');
+  statusEl.textContent = 'Starting camera…';
+
+  // Check if getUserMedia is supported at all
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    statusEl.innerHTML = '❌ Camera not supported on this browser. Please use Chrome or Safari and make sure the page is served over <strong>HTTPS</strong>.';
+    return;
+  }
+
+  // Try rear camera first (environment), fall back to any camera
+  const constraints = [
+    { video: { facingMode: { exact: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } },
+    { video: { facingMode: 'environment' } },
+    { video: true }
+  ];
+
+  let stream = null;
+  for (const c of constraints) {
+    try {
+      stream = await navigator.mediaDevices.getUserMedia(c);
+      break;
+    } catch (err) {
+      if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
+        statusEl.innerHTML = '🚫 <strong>Camera permission denied.</strong><br>Go to your browser Settings → Site Settings → Camera and allow this site, then reload the page.';
+        return;
+      }
+      // Try next constraint
+    }
+  }
+
+  if (!stream) {
+    statusEl.innerHTML = '❌ Could not access camera. Make sure:<br>1. You are on <strong>HTTPS</strong><br>2. Camera permission is <strong>allowed</strong><br>3. No other app is using the camera';
+    return;
+  }
+
+  scanStream = stream;
+  const video = document.getElementById('scanVideo');
+  video.srcObject = stream;
+
+  // Mobile requires explicit play() call after srcObject is set
+  video.onloadedmetadata = () => {
+    video.play().catch(err => {
+      statusEl.textContent = '❌ Could not start video: ' + err.message;
+    });
+  };
+
+  // Also try play immediately (some browsers need this)
+  try { await video.play(); } catch (_) { /* handled above */ }
+
+  document.getElementById('startScanBtn').style.display = 'none';
+  document.getElementById('stopScanBtn').style.display = 'inline-flex';
+  document.getElementById('scanLine').style.display = 'block';
+  statusEl.textContent = '📷 Scanning… point at customer QR code';
+  scanInterval = setInterval(() => processFrame(video), 300);
+}
+
+function stopScan() {
+  if (scanStream) { scanStream.getTracks().forEach(t => t.stop()); scanStream = null; }
+  if (scanInterval) { clearInterval(scanInterval); scanInterval = null; }
+  document.getElementById('startScanBtn').style.display = 'inline-flex';
+  document.getElementById('stopScanBtn').style.display = 'none';
+  document.getElementById('scanLine').style.display = 'none';
+  document.getElementById('scanStatus').textContent = 'Press Start to activate camera';
+}
+
+function processFrame(video) {
+  if (video.readyState !== video.HAVE_ENOUGH_DATA) return;
+  const canvas = document.createElement('canvas');
+  canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(video, 0, 0);
+  const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const code = window.jsQR ? jsQR(img.data, img.width, img.height, { inversionAttempts: 'dontInvert' }) : null;
+  if (code) {
+    const cid = validateQRData(code.data);
+    if (cid) {
+      stopScan();
+      document.getElementById('scanStatus').textContent = '✅ QR scanned successfully!';
+      handleScannedCustomer(cid);
+    } else {
+      document.getElementById('scanStatus').textContent = '⚠️ Invalid QR – not an AMINA MILK code';
+    }
+  }
+}
+
+async function handleScannedCustomer(cid) {
+  document.getElementById('scanResult').innerHTML = '<div class="spin"></div>';
+  try {
+    let c = allCustomers.find(x => x.customerId === cid || x.id === cid);
+    if (!c) c = await getCustomerById(cid);
+    if (!c) { document.getElementById('scanResult').innerHTML = '<div class="empty"><div class="ico">❓</div><p>Customer not found</p></div>'; return; }
+    currentDeliveryCustomer = c;
+    deliveryQty = parseFloat(c.defaultQty || 1);
+    deliveryMode = 'normal';
+    showCustomerCard(c, 'scanResult');
+    if (CU) saveSearchHistory(CU.uid, 'QR:' + cid, cid).catch(() => { });
+  } catch (e) {
+    document.getElementById('scanResult').innerHTML = `<div class="empty"><div class="ico">⚠️</div><p>Error: ${e.message}</p></div>`;
+  }
+}
+
+// ---- SEARCH SECTIONS ----
+async function loadSearchSections() {
+  if (!CU) return;
+  document.getElementById('searchSections').style.display = 'block';
+  document.getElementById('searchResult').innerHTML = '';
+  try {
+    const recent = await getRecentSearches(CU.uid, 6);
+    const rSec = document.getElementById('recentSearchSec');
+    if (recent.length) {
+      const uniqueCids = [...new Set(recent.map(r => r.customerId).filter(Boolean))];
+      const custNames = {};
+      uniqueCids.forEach(cid => {
+        const c = allCustomers.find(x => x.customerId === cid || x.id === cid);
+        if (c) custNames[cid] = c.name;
+      });
+      rSec.innerHTML = `<div style="font-size:.78rem;color:var(--txt2);font-weight:600;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">🕐 Recent</div>` +
+        uniqueCids.slice(0, 5).map(cid => `<div onclick='selectSearchCustomer("${cid}")' style="padding:9px 12px;background:var(--bg2);border:1px solid var(--bdr2);border-radius:8px;cursor:pointer;margin-bottom:6px;font-size:.85rem;display:flex;justify-content:space-between;align-items:center;transition:.15s" onmouseenter="this.style.borderColor='var(--acc)'" onmouseleave="this.style.borderColor='var(--bdr2)'">
+          <span>${custNames[cid] || cid}</span><span class="badge yel">${cid}</span></div>`).join('');
+    } else rSec.innerHTML = '';
+  } catch { }
+
+  try {
+    const freq = await getFrequentSearches(CU.uid);
+    const fSec = document.getElementById('frequentSearchSec');
+    if (freq.length) {
+      const custData = freq.map(f => ({ ...f, c: allCustomers.find(x => x.customerId === f.customerId || x.id === f.customerId) })).filter(f => f.c);
+      if (custData.length) {
+        fSec.innerHTML = `<div style="font-size:.78rem;color:var(--txt2);font-weight:600;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">⭐ Frequent</div>` +
+          custData.map(f => `<div onclick='selectSearchCustomer("${f.customerId}")' style="padding:9px 12px;background:var(--bg2);border:1px solid var(--bdr2);border-radius:8px;cursor:pointer;margin-bottom:6px;font-size:.85rem;display:flex;justify-content:space-between;align-items:center;transition:.15s" onmouseenter="this.style.borderColor='var(--acc)'" onmouseleave="this.style.borderColor='var(--bdr2)'">
+            <span>${f.c.name}</span><span style="font-size:.7rem;color:var(--txt3)">${f.count}x</span></div>`).join('');
+      } else fSec.innerHTML = '';
+    } else fSec.innerHTML = '';
+  } catch { }
+}
+
+// ---- CUSTOMER QR / HISTORY ----
+function showCustQR(cid) {
+  const c = allCustomers.find(x => x.customerId === cid || x.id === cid);
+  if (!c?.qrData) { toast('No QR found', 'err'); return; }
+  document.getElementById('qrModalTitle').textContent = `QR – ${c.name}`;
+  const el = document.getElementById('qrDisplay'); el.innerHTML = '';
+  renderQR(c.qrData, el, 200);
+  document.getElementById('qrCustInfo').innerHTML = `<strong>${c.name}</strong><br>${cid}`;
+  document.getElementById('qrModalFt').innerHTML = `
+    <button class="btn btnGhost btnSm" onclick="closeModal('qrModal')">Close</button>
+    <button class="btn btnAcc btnSm" onclick="downloadQR('${c.qrData}','${cid}_QR')">⬇ Download</button>
+    <button class="btn btnGhost btnSm" onclick="shareQR('${c.qrData}','${c.name}')">📤 Share</button>`;
+  openModal('qrModal');
+}
+
+async function showCustHistory(cid, name) {
+  document.getElementById('histModalTitle').textContent = `History – ${name}`;
+  document.getElementById('histModalBody').innerHTML = '<div class="spin"></div>';
+  openModal('histModal');
+  try {
+    const dels = await getDeliveries({ customerId: cid });
+    const el = document.getElementById('histModalBody');
+    if (!dels.length) { el.innerHTML = '<div class="empty"><div class="ico">📦</div><p>No deliveries yet</p></div>'; return; }
+    el.innerHTML = dels.slice(0, 30).map(d => `<div class="delRow">
+      <div><div style="font-weight:600;font-size:.86rem">${d.date}</div><div style="font-size:.73rem;color:var(--txt2)">${d.time} • ${d.staffName || 'Staff'}</div></div>
+      <div style="text-align:right"><div style="font-size:.88rem;font-weight:600">${d.deliveredQty}L</div>${d.extraQty ? `<div style="font-size:.7rem;color:var(--acc)">+${d.extraQty}L extra</div>` : ''}</div>
+    </div>`).join('');
+  } catch { document.getElementById('histModalBody').innerHTML = '<div class="empty"><div class="ico">⚠️</div><p>Error</p></div>'; }
+}
+
+// ---- HISTORY PAGE ----
+async function loadHistory() {
+  const date = document.getElementById('histDateFilter').value || new Date().toISOString().slice(0, 10);
+  document.getElementById('historyList').innerHTML = '<div class="spin"></div>';
+  try {
+    const dels = await getDeliveries({ dateFrom: date, dateTo: date });
+    const el = document.getElementById('historyList');
+    if (!dels.length) { el.innerHTML = '<div class="empty"><div class="ico">📋</div><p>No deliveries on this date</p></div>'; return; }
+    el.innerHTML = dels.map(d => `<div style="background:var(--bg2);border:1px solid var(--bdr2);border-radius:10px;padding:12px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <div style="font-weight:600;font-size:.88rem">${d.customerName || d.customerId}</div>
+        <div style="font-size:.73rem;color:var(--txt2)">${d.time} • ${d.staffName || 'Staff'}</div>
+        ${d.extraQty ? `<div style="font-size:.7rem;color:var(--acc)">+${d.extraQty}L extra</div>` : ''}
+      </div>
+      <div style="text-align:right">
+        <div style="font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700">${d.deliveredQty}L</div>
+        <span class="badge grn">Done</span>
+      </div>
+    </div>`).join('') +
+    `<div style="padding:12px;text-align:center;font-size:.82rem;color:var(--txt2);background:var(--bg2);border:1px solid var(--bdr2);border-radius:10px">
+      ${dels.length} deliveries • ${dels.reduce((s,d)=>s+(d.deliveredQty||0),0)}L total
+    </div>`;
+  } catch (e) { document.getElementById('historyList').innerHTML = '<div class="empty"><div class="ico">⚠️</div><p>Error loading</p></div>'; }
+}
+
+// ---- STATS PAGE ----
+async function loadStats() {
+  try {
+    const st = await getStats();
+    document.getElementById('st1').textContent = st.todayServed;
+    document.getElementById('st2').textContent = st.totalPending;
+    document.getElementById('st3').textContent = st.totalMilk + 'L';
+    document.getElementById('st4').textContent = st.extraMilk + 'L';
+    const weekly = await getWeeklyStats();
+    const maxMilk = Math.max(...weekly.map(w => w.milk), 1);
+    document.getElementById('weekChart').innerHTML = weekly.map(w => `
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+        <div style="width:36px;font-size:.75rem;color:var(--txt2);text-align:right">${w.label}</div>
+        <div style="flex:1;height:28px;background:var(--bg3);border-radius:6px;overflow:hidden;position:relative">
+          <div style="height:100%;width:${(w.milk/maxMilk)*100}%;background:linear-gradient(90deg,var(--acc),#f97316);border-radius:6px;transition:.6s"></div>
+        </div>
+        <div style="width:50px;font-size:.75rem;text-align:right;color:var(--txt2)">${w.milk}L</div>
+        <div style="width:24px;font-size:.72rem;color:var(--txt3)">${w.count}x</div>
+      </div>`).join('');
+    const monthly = await getMonthlyStats();
+    document.getElementById('monthStats').innerHTML = `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        ${[['📦 Total Deliveries', monthly.totalDeliveries], ['🥛 Total Milk', monthly.totalMilk + 'L'], ['➕ Extra Milk', monthly.extraMilk + 'L'], ['👥 Customers Served', monthly.uniqueCustomers]].map(([l,v]) => `
+          <div style="background:var(--bg3);border-radius:9px;padding:12px;text-align:center">
+            <div style="font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:800">${v}</div>
+            <div style="font-size:.72rem;color:var(--txt2);margin-top:3px">${l}</div>
+          </div>`).join('')}
+      </div>`;
+  } catch (e) { console.error(e); }
+}
+
+// Responsive
+window.addEventListener('resize', () => {
+  const w = window.innerWidth;
+  document.getElementById('statsGrid').style.gridTemplateColumns = w < 380 ? '1fr' : 'repeat(2,1fr)';
+});
+</script>
+</body>
+</html>
